@@ -1,8 +1,10 @@
 // The crowd in the asset manifest, and its checks (app issue #156, ADR-0054).
 // Used by build.mjs when it builds the crowd and by check.mjs on every
 // published version, so CI holds a published crowd to the same rules.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { ROOT } from './blender.mjs';
 
 /** How the app tints a crowd mesh, recorded in the manifest beside the data. */
@@ -15,6 +17,120 @@ export const SHADING = {
 };
 
 export const GROUPS = { adult: 12, child: 2, older: 2 };
+
+/** The reactions and Crowd Behaviour clips the app's issue #157 asks for. */
+export const REACTIONS = ['boo', 'turn-away', 'look-aside', 'murmur', 'cheer', 'phone', 'lighter', 'crowd-surf', 'walk', 'shout', 'stand-side'];
+
+/** All bodies and animations together, gzipped (ADR-0054). */
+export const DOWNLOAD_BUDGET = 3_000_000;
+
+/** A seam may move a bone up to this many times as far as the frames either side of it do (plus 5 mm). */
+const SEAM_SLACK = 1.5;
+
+/** The animations' sources for the manifest: each CMU clip, and the hand-keyed clips. */
+function motionSources(clips) {
+  const lock = JSON.parse(readFileSync(join(ROOT, 'crowd-motion-sources.json'), 'utf8'));
+  const used = new Set(Object.values(clips).flatMap((clip) => (clip.source?.mocap ? [clip.source.mocap.replace('CMU ', '')] : [])));
+  return [
+    {
+      name: 'CMU Graphics Lab Motion Capture Database (Bruce Hahne\'s BVH conversion)',
+      licence: lock.licence,
+      terms: lock.licenceText,
+      url: `https://github.com/${lock.repository}/tree/${lock.commit}`,
+      clips: Object.values(lock.files)
+        .map(({ path }) => ({ clip: path.split('/').at(-1).replace('.bvh', ''), url: `https://github.com/${lock.repository}/blob/${lock.commit}/${path}` }))
+        .filter(({ clip }) => used.has(clip)),
+    },
+    { name: 'Keyed by hand in blender/crowd_motion.py', licence: 'MIT', clips: Object.values(clips).flatMap((clip) => (clip.source?.keyed && !clip.of ? [clip.id] : [])) },
+  ];
+}
+
+/** The manifest's `animations` entry: the texture's file and format, every clip, and the download. */
+export function animationsCatalogue(stats, file, bytes, glbBytes) {
+  const { seconds: _seconds, ...animations } = stats.animations;
+  const gzip = { bodies: gzipSync(glbBytes, { level: 9 }).byteLength, animations: gzipSync(bytes, { level: 9 }).byteLength };
+  return {
+    url: file,
+    bytes: bytes.byteLength,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    ...animations,
+    download: { gzipBytes: { ...gzip, total: gzip.bodies + gzip.animations }, budget: DOWNLOAD_BUDGET },
+    sources: motionSources(animations.clips),
+  };
+}
+
+/**
+ * Checks a crowd's bone animation texture against its manifest entry and
+ * the crowd's skin: its size and layout, every clip's beats, frames and
+ * place in the texture, each loop's seam (the bones' heads, recomputed from
+ * the float16 data, move no further from the last frame to the first than
+ * in the frames either side), the Energy Groups with half-time and
+ * double-time versions, every reaction, and the gzipped download within
+ * budget. Returns problems.
+ */
+export function checkAnimations(where, document, crowd, bytes, glbBytes) {
+  const problems = [];
+  const animations = crowd.animations;
+  const { width, height, texelsPerBone, bones, framesPerBeat } = animations.format;
+  if (bytes.byteLength !== width * height * 8) problems.push(`${where}: the animation texture is ${bytes.byteLength} bytes, not ${width} x ${height} RGBA16F texels`);
+  if (bytes.byteLength !== animations.bytes) problems.push(`${where}: the animation texture is ${bytes.byteLength} bytes, the manifest says ${animations.bytes}`);
+  if (createHash('sha256').update(bytes).digest('hex') !== animations.sha256) problems.push(`${where}: the animation texture's SHA-256 doesn't match the manifest`);
+  if (height > 2048) problems.push(`${where}: the animation texture is ${height} rows; WebGL2 only promises 2048`);
+  if (bones.join(',') !== crowd.skeleton.bones.join(',') || width !== bones.length * texelsPerBone) problems.push(`${where}: the animation texture's bones don't match the skeleton`);
+  if (problems.length > 0) return problems;
+
+  // The bind pose's bone heads: the joints' rest positions, in metres. Each
+  // bone's rest skinning matrix (joint world x inverse bind) must be one and
+  // the same matrix, the quantisation's dequantize transform, which the app
+  // multiplies the texture's matrices by.
+  const skin = document.getRoot().listSkins()[0];
+  const joints = skin.listJoints();
+  const ibm = skin.getInverseBindMatrices().getArray();
+  const restSkinning = joints.map((joint, b) => {
+    const world = joint.getWorldMatrix();
+    const inverse = ibm.subarray(b * 16, b * 16 + 16);
+    return Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((sum, k) => sum + world[k * 4 + (i % 4)] * inverse[Math.floor(i / 4) * 4 + k], 0));
+  });
+  if (restSkinning.some((m) => m.some((v, i) => Math.abs(v - restSkinning[0][i]) > 1e-4))) problems.push(`${where}: the bones' rest skinning matrices differ, so one bind transform can't be applied to the texture`);
+  const heads = joints.map((joint) => joint.getWorldTranslation());
+  const data = new Float16Array(new Uint8Array(bytes).slice().buffer);
+  const posed = (frame, b) => {
+    const at = (frame * width + b * texelsPerBone) * 4;
+    return [0, 1, 2].map((k) => data[at + k * 4] * heads[b][0] + data[at + k * 4 + 1] * heads[b][1] + data[at + k * 4 + 2] * heads[b][2] + data[at + k * 4 + 3]);
+  };
+  const furthest = (a, b) => Math.max(...bones.map((_, bone) => Math.hypot(...posed(a, bone).map((v, i) => v - posed(b, bone)[i]))));
+
+  const clips = animations.clips;
+  for (const clip of Object.values(clips)) {
+    const at = `${where}: clip ${clip.id}`;
+    if (clip.row < 0 || clip.row + clip.frames > height || clip.loop.start !== clip.row || clip.loop.end !== clip.row + clip.frames) problems.push(`${at} doesn't fit its rows`);
+    if (clip.of) {
+      const loop = clips[clip.of];
+      if (!loop || loop.row !== clip.row || loop.frames !== clip.frames || Math.abs(clip.beats / clip.bpm - loop.beats / loop.bpm) > 1e-3) problems.push(`${at} doesn't share ${clip.of}'s rows and length`);
+      continue;
+    }
+    if (clip.frames !== clip.beats * framesPerBeat) problems.push(`${at} is ${clip.frames} frames for ${clip.beats} beats at ${framesPerBeat} a beat`);
+    if (clip.beats % 2 !== 0) problems.push(`${at} is ${clip.beats} beats; loops are an even number, so each has a double-time version`);
+    for (const bone of Object.keys(clip.holds ?? {})) if (!bones.includes(bone)) problems.push(`${at} holds a prop in "${bone}", which isn't a bone`);
+    if (clip.row + clip.frames > height) continue;
+    const first = clip.row;
+    const last = clip.row + clip.frames - 1;
+    const seam = furthest(last, first);
+    const beside = Math.max(furthest(first, first + 1), furthest(last - 1, last));
+    if (seam > SEAM_SLACK * beside + 0.005) problems.push(`${at}: its seam moves a bone ${(seam * 1000).toFixed(0)} mm, against ${(beside * 1000).toFixed(0)} mm in the frames either side`);
+  }
+  for (const group of animations.energyGroups) {
+    const timings = animations.groups[group] ?? {};
+    const loops = timings.normal ?? [];
+    if (loops.length < 3) problems.push(`${where}: Energy Group ${group} has ${loops.length} loops, not at least 3`);
+    for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Energy Group ${group} lacks ${timing} versions`);
+  }
+  for (const reaction of REACTIONS) if (!clips[reaction]) problems.push(`${where}: no ${reaction} clip`);
+  const total = gzipSync(glbBytes, { level: 9 }).byteLength + gzipSync(bytes, { level: 9 }).byteLength;
+  if (total > DOWNLOAD_BUDGET) problems.push(`${where}: the bodies and animations are ${(total / 1e6).toFixed(2)} MB gzipped; the budget is ${DOWNLOAD_BUDGET / 1e6} MB`);
+  for (const source of animations.sources) if (!['CMU-mocap', 'MIT'].includes(source.licence)) problems.push(`${where}: animation source "${source.name}" is ${source.licence}`);
+  return problems;
+}
 
 /** The manifest's `crowd` entry, from the builder's stats. */
 export function crowdCatalogue(stats, budget) {

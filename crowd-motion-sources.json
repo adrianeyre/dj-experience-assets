@@ -1,0 +1,41 @@
+{
+  "$comment": "The motion capture the crowd's dance loops and walk are retargeted from (app issue #157): CMU Graphics Lab Motion Capture Database clips in Bruce Hahne's BVH conversion, pinned to one commit of una-dinosauria/cmu-mocap and checked against their SHA-256 when fetched. pipeline/fetch-crowd-sources.mjs downloads them into sources/cmu/ (ignored). See SOURCES.md.",
+  "repository": "una-dinosauria/cmu-mocap",
+  "commit": "5d98bb6b62b4735d89ff5f53e96899de2b92d8b4",
+  "licence": "CMU-mocap",
+  "licenceText": "\"This data is free for use in research and commercial projects worldwide.\" (mocap.cs.cmu.edu). Bruce Hahne places no further restrictions on the BVH conversion.",
+  "files": {
+    "007/07_01.bvh": {
+      "path": "data/007/07_01.bvh",
+      "sha256": "f8d82ea6ed1aab0cb7d9ee680f476b65471e2322e1da84add8a8527a2cb0b9a2"
+    },
+    "111/111_05.bvh": {
+      "path": "data/111/111_05.bvh",
+      "sha256": "8dec4d7ab3949cf332592a46e6419e13dbc714e839585c57ddb5dce2e2d7a091"
+    },
+    "113/113_04.bvh": {
+      "path": "data/113/113_04.bvh",
+      "sha256": "5b4180e07a443737e84e2eea919d847c59e7b3df42e2b571a83a2f3794296ea6"
+    },
+    "120/120_05.bvh": {
+      "path": "data/120/120_05.bvh",
+      "sha256": "01e21b24284771d035d9dfce312f9bc0a58f7f6494ff96033893b07d3361315d"
+    },
+    "137/137_28.bvh": {
+      "path": "data/137/137_28.bvh",
+      "sha256": "10ee250f5676265860a4fa4bad8c5d74af7116c038f9fea998e1bbd7f4d395ad"
+    },
+    "140/140_06.bvh": {
+      "path": "data/140/140_06.bvh",
+      "sha256": "a4035318459ac8313c822fa8b6fbfc9fb873308a052ea410a67b26c679b16407"
+    },
+    "140/140_07.bvh": {
+      "path": "data/140/140_07.bvh",
+      "sha256": "887e959672f854103229b6c14ceb40ed244bf92d61b6e0b70d02565b1c7dbd7b"
+    },
+    "141/141_12.bvh": {
+      "path": "data/141/141_12.bvh",
+      "sha256": "c584d1db3847d1c8c538b8f68e40ade76036c561d766865474aba48e7001337d"
+    }
+  }
+}

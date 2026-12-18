@@ -1,8 +1,9 @@
 {
-  "latest": 3,
+  "latest": 4,
   "versions": [
     1,
     2,
-    3
+    3,
+    4
   ]
 }

@@ -3,6 +3,9 @@
 //   glTF, and use Meshopt geometry and KTX2 textures only;
 // - a crowd (pipeline/crowd.mjs) has one shared skeleton with its attachment
 //   bones, every person within budget and CC0 sources, listed in SOURCES.md;
+//   its animations (if any) have seamless loops, whole beats, every Energy
+//   Group and reaction, fit the download budget, and every motion capture
+//   clip is listed in SOURCES.md;
 // - no Blender source files or raw textures are committed, and no Git LFS;
 // - with `--base <ref>`, no file in a version published on <ref> changed.
 //
@@ -14,7 +17,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from './blender.mjs';
 import { geometryStats, io } from './compress.mjs';
-import { checkCrowd } from './crowd.mjs';
+import { checkAnimations, checkCrowd } from './crowd.mjs';
 import { versions } from './site.mjs';
 
 const { values } = parseArgs({ options: { base: { type: 'string' } } });
@@ -47,6 +50,13 @@ for (const version of versions(docs)) {
       problems.push(...checkCrowd(where, document, model.crowd));
       const note = existsSync(join(ROOT, 'SOURCES.md')) ? readFileSync(join(ROOT, 'SOURCES.md'), 'utf8') : '';
       for (const source of model.crowd.sources) if (!note.includes(source.url)) problems.push(`${where}: SOURCES.md doesn't record the source ${source.url}`);
+      const animations = model.crowd.animations;
+      if (animations) {
+        const file = join(docs, `v${version}`, animations.url);
+        if (!existsSync(file)) problems.push(`${where}: ${animations.url} is missing`);
+        else problems.push(...checkAnimations(where, document, model.crowd, readFileSync(file), bytes));
+        for (const source of animations.sources) for (const clip of source.clips ?? []) if (clip.url && !note.includes(clip.url)) problems.push(`${where}: SOURCES.md doesn't record the clip ${clip.url}`);
+      }
     }
   }
 }
