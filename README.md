@@ -1,6 +1,6 @@
 # DJ Experience assets
 
-Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://dj-experience-assets.adrianeyre.co.uk** (from `docs/`). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
+Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://adrianeyre.github.io/dj-experience-assets/** (from `docs/`). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
 
 ## How the app uses them
 
@@ -15,7 +15,7 @@ Each asset version is a folder, `docs/v<n>/`, with a `manifest.json` and the mod
 }
 ```
 
-The app pins one version (`ASSET_VERSION` in `apps/web/src/app/assets/manifest.ts`) and loads `https://dj-experience-assets.adrianeyre.co.uk/v<n>/manifest.json`. A gear manifest's `asset` names a model in it, and each control's `mesh.node` names a node in that model. GitHub Pages sends `Access-Control-Allow-Origin: *`, so the app loads them across origins.
+The app pins one version (`ASSET_VERSION` in `apps/web/src/app/assets/manifest.ts`). Its build copies that version from this site, checking each model against its SHA-256, and serves it from the app's own site at `https://dj-experience.adrianeyre.co.uk/gear-assets/v<n>/` (the app's ADR-0048). A gear manifest's `asset` names a model in it, and each control's `mesh.node` names a node in that model.
 
 **A published version never changes.** Fixes and new models go in a new version, and the app takes them by moving its pin. `pipeline/check.mjs --base origin/main` (run by CI) fails if a published version's files change.
 
