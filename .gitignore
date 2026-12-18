@@ -1,0 +1,10 @@
+node_modules/
+# Build output: raw GLBs, spike builds and renders made on the way.
+out/
+# Raw source textures are never committed (ADR-0024 in the app repo).
+sources/
+# Nor are Blender source files.
+*.blend
+*.blend1
+.DS_Store
+__pycache__/

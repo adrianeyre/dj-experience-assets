@@ -1,0 +1,22 @@
+[
+  {
+    "route": "A: procedural Blender script, generated textures",
+    "triangles": 41324,
+    "raw MB": "2.53",
+    "compressed MB": "1.01",
+    "gzip MB": "0.75",
+    "textures": "128x128 normal, 128x128 data, 256x256 normal, 256x256 data, 512x512 normal, 512x512 data, 512x512 normal, 512x512 data",
+    "build s": "1.4",
+    "compress s": "1.7"
+  },
+  {
+    "route": "B: procedural geometry, CC0 scanned textures (ambientCG)",
+    "triangles": 41324,
+    "raw MB": "10.19",
+    "compressed MB": "3.70",
+    "gzip MB": "3.44",
+    "textures": "1024x1024 normal, 1024x1024 color, 1024x1024 data, 1024x1024 normal, 1024x1024 color, 1024x1024 data, 1024x1024 normal, 1024x1024 color, 1024x1024 data",
+    "build s": "1.8",
+    "compress s": "7.4"
+  }
+]

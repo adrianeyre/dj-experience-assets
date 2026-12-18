@@ -1,0 +1,25 @@
+{
+  "$comment": "Every model the pipeline builds. `manifest` is the gear manifest in the app repo the model is built from; `budget` names an entry in `budgets`.",
+  "budgets": {
+    "hero-gear": { "triangles": 60000, "maxTextureSize": 1024, "textures": 10, "bytes": 2000000 },
+    "venue": { "triangles": 150000, "maxTextureSize": 2048, "textures": 24, "bytes": 15000000 },
+    "crowd-member": { "triangles": 3000, "maxTextureSize": 512, "textures": 3, "bytes": 250000 },
+    "prop": { "triangles": 5000, "maxTextureSize": 512, "textures": 3, "bytes": 300000 }
+  },
+  "models": [
+    {
+      "id": "digital-deck",
+      "builder": "deck",
+      "route": "procedural",
+      "manifest": "apps/web/src/app/gear/models/placeholder-digital-deck.json",
+      "budget": "hero-gear"
+    },
+    {
+      "id": "silver-digital-deck",
+      "builder": "deck",
+      "route": "procedural",
+      "manifest": "apps/web/src/app/gear/models/placeholder-silver-digital-deck.json",
+      "budget": "hero-gear"
+    }
+  ]
+}

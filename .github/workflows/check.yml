@@ -1,0 +1,33 @@
+name: Check
+
+# Checks every published asset version (pipeline/check.mjs): manifests match
+# their files, models use Meshopt and KTX2, no source files or raw textures
+# are committed, no Git LFS, and no published version changes.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check published versions
+        run: node pipeline/check.mjs ${{ github.event_name == 'pull_request' && format('--base origin/{0}', github.base_ref) || '--base HEAD~1' }}

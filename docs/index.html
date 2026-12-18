@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DJ Experience assets</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1d1c24; --bg: #f6f5f9; --muted: #5d5b6b; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ecebf2; --bg: #141319; --muted: #a3a1b2; } }
+  body { margin: 0 auto; max-width: 46rem; padding: 2rem 1rem; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
+  td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  p { color: var(--muted); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>DJ Experience assets</h1>
+<p>Compressed 3D models (glTF with Meshopt geometry and KTX2 textures) for <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>. The game pins one version; a published version never changes.</p>
+<h2>Version 1</h2>
+<p><a href="v1/manifest.json">manifest.json</a></p>
+<table><thead><tr><th>Model</th><th>Triangles</th><th>Size</th><th>Textures</th></tr></thead><tbody>
+<tr><td><a href="v1/models/digital-deck.glb">digital-deck</a></td><td>41,324</td><td>1.01 MB</td><td>8</td></tr>
+<tr><td><a href="v1/models/silver-digital-deck.glb">silver-digital-deck</a></td><td>41,324</td><td>1.01 MB</td><td>8</td></tr>
+</tbody></table>
+</body>
+</html>
