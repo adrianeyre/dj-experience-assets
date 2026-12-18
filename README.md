@@ -10,7 +10,7 @@ Each asset version is a folder, `docs/v<n>/`, with a `manifest.json` and the mod
 {
   "version": 1,
   "models": {
-    "digital-deck": { "url": "models/digital-deck.glb", "bytes": 1005632, "sha256": "…", "triangles": 41324, "nodes": ["body", "play", "…"] }
+    "flagship-digital-deck": { "url": "models/flagship-digital-deck.glb", "bytes": 480508, "sha256": "…", "triangles": 27432, "nodes": ["body", "play", "…"] }
   }
 }
 ```
@@ -21,7 +21,7 @@ The app pins one version (`ASSET_VERSION` in `apps/web/src/app/assets/manifest.t
 
 ## Pipeline (the app's PRD §9.3)
 
-1. **Model in Blender.** `blender/deck.py` builds a digital Deck Model from its gear manifest in the app repo, as procedural Blender Python (the sourcing route chosen in the app's ADR-0045): the chassis, panel, screen housing and every control, placed exactly where the manifest puts them and named after them.
+1. **Model in Blender.** `blender/deck.py` builds a digital Deck Model from its gear manifest in the app repo, as procedural Blender Python (the sourcing route chosen in the app's ADR-0047): the chassis, panel, screen housing, the manifest's decorative parts and every control, placed exactly where the manifest puts them and named after them.
 2. **Export glTF** (an uncompressed GLB in `out/raw/`).
 3. **Compress geometry with Meshopt** and quantise it (`pipeline/compress.mjs`, with glTF Transform).
 4. **Compress textures to KTX2** with Basis Universal: ETC1S for colour and data maps, UASTC for normal maps.
@@ -47,14 +47,14 @@ node pipeline/check.mjs
 
 | Kind | Triangles | Largest texture | Textures | Compressed size |
 | --- | ---: | ---: | ---: | ---: |
-| Hero gear (Decks, Mixers) | 60,000 | 1024² | 10 | 2 MB |
+| Hero gear (Decks, Mixers) | 30,000 | 1024² | 10 | 2 MB |
 | Venue (whole room) | 150,000 | 2048² | 24 | 15 MB |
 | Crowd member (instanced, LOD0) | 3,000 | 512² | 3 | 250 kB |
 | Prop | 5,000 | 512² | 3 | 300 kB |
 
 ## The sourcing spike
 
-`node pipeline/spike.mjs --app <path to the app repo>` builds the same Deck Model through each route that can be produced here, compresses both and renders them under one lighting set-up: [`docs/spike/`](docs/spike/) has the renders and `results.json`. The decision and the routes that couldn't be produced here (a freelancer, bought models) are in the app's ADR-0045.
+`node pipeline/spike.mjs --app <path to the app repo>` builds the same Deck Model through each route that can be produced here, compresses both and renders them under one lighting set-up: [`docs/spike/`](docs/spike/) has the renders and `results.json`. The decision and the routes that couldn't be produced here (a freelancer, bought models) are in the app's ADR-0047. The recorded results come from the placeholder digital Deck the app had then (41,324 triangles); the production Decks are smaller.
 
 ## Licence
 

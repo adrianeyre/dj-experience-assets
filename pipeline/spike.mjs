@@ -2,7 +2,10 @@
 // route that can be produced here, compresses each one, renders them under
 // the same lighting, and writes the comparison to docs/spike/results.json.
 //
-//     node pipeline/spike.mjs --app ../dj-experience
+//     node pipeline/spike.mjs --app ../dj-experience [--manifest <gear manifest>]
+//
+// The recorded results were built from the placeholder digital Deck's
+// manifest (app commit 5acd181), before the production gear replaced it.
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -10,9 +13,11 @@ import { gzipSync } from 'node:zlib';
 import { ROOT, buildRaw, render } from './blender.mjs';
 import { compress } from './compress.mjs';
 
-const { values } = parseArgs({ options: { app: { type: 'string' }, samples: { type: 'string', default: '96' } } });
+const { values } = parseArgs({
+  options: { app: { type: 'string' }, manifest: { type: 'string', default: 'apps/web/src/app/gear/models/flagship-digital-deck.json' }, samples: { type: 'string', default: '96' } },
+});
 if (!values.app) throw new Error('Pass --app <path to the app repo>');
-const manifest = resolve(values.app, 'apps/web/src/app/gear/models/placeholder-digital-deck.json');
+const manifest = resolve(values.app, values.manifest);
 
 const ROUTES = [
   { id: 'route-a', route: 'procedural', name: 'A: procedural Blender script, generated textures' },

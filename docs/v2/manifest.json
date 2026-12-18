@@ -1,0 +1,207 @@
+{
+  "version": 2,
+  "models": {
+    "flagship-digital-deck": {
+      "url": "models/flagship-digital-deck.glb",
+      "bytes": 480508,
+      "sha256": "5ec3623b0844c03ce040ec0068d9a9f61e9417b1d6d84234ad4b6aa5f8c7e049",
+      "triangles": 27432,
+      "textures": [
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "beat-jump-back",
+        "beat-jump-forward",
+        "beat-jump-size",
+        "body",
+        "cue",
+        "hot-cue-a",
+        "hot-cue-b",
+        "hot-cue-c",
+        "hot-cue-d",
+        "hot-cue-e",
+        "hot-cue-f",
+        "hot-cue-g",
+        "hot-cue-h",
+        "jog",
+        "jog-top",
+        "key-lock",
+        "load",
+        "loop-double",
+        "loop-halve",
+        "loop-in",
+        "loop-out",
+        "play",
+        "quantize",
+        "reloop",
+        "reverse",
+        "slip",
+        "sync",
+        "tempo",
+        "tempo-range",
+        "vinyl"
+      ],
+      "source": {
+        "builder": "deck",
+        "route": "procedural",
+        "manifest": "apps/web/src/app/gear/models/flagship-digital-deck.json"
+      }
+    },
+    "compact-digital-deck": {
+      "url": "models/compact-digital-deck.glb",
+      "bytes": 474440,
+      "sha256": "73e5938996554aacadd99be6007ba3ad6785d6ce989ef58cf55ff9430a2550e9",
+      "triangles": 27432,
+      "textures": [
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "beat-jump-back",
+        "beat-jump-forward",
+        "beat-jump-size",
+        "body",
+        "cue",
+        "hot-cue-a",
+        "hot-cue-b",
+        "hot-cue-c",
+        "hot-cue-d",
+        "hot-cue-e",
+        "hot-cue-f",
+        "hot-cue-g",
+        "hot-cue-h",
+        "jog",
+        "jog-top",
+        "key-lock",
+        "load",
+        "loop-double",
+        "loop-halve",
+        "loop-in",
+        "loop-out",
+        "play",
+        "quantize",
+        "reloop",
+        "reverse",
+        "slip",
+        "sync",
+        "tempo",
+        "tempo-range",
+        "vinyl"
+      ],
+      "source": {
+        "builder": "deck",
+        "route": "procedural",
+        "manifest": "apps/web/src/app/gear/models/compact-digital-deck.json"
+      }
+    }
+  }
+}

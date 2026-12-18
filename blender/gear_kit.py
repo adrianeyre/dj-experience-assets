@@ -14,7 +14,7 @@ import os
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def at(x, y, z):
@@ -60,7 +60,8 @@ def cylinder(name, radius, height, centre, segments=64, bevel=0.0, bevel_segment
     grooves round the side (a knurled knob or jog edge).
     """
     bm = bmesh.new()
-    count = max(segments, flutes * 2) if flutes else segments
+    # Four vertices per flute: two on the ridge, two in the groove, so ridges stay square when smoothed.
+    count = max(segments, flutes * 4) if flutes else segments
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=count, radius1=radius, radius2=radius, depth=height)
     if flutes:
         for vert in bm.verts:
@@ -69,7 +70,7 @@ def cylinder(name, radius, height, centre, segments=64, bevel=0.0, bevel_segment
             if r < radius * 0.5:
                 continue
             step = round(angle / (2 * math.pi) * count)
-            if step % 2:
+            if step % 4 >= 2:
                 scale = (radius - flute_depth) / r
                 vert.co.x *= scale
                 vert.co.y *= scale
@@ -97,6 +98,55 @@ def ring(name, inner, outer, height, centre, segments=96, bevel=0.0):
     obj.location = at(*centre)
     if bevel > 0:
         add_bevel(obj, bevel, 2)
+    return obj
+
+
+def lathe(name, profile, centre, segments=64, flutes=0, flute_depth=0.0, flute_band=(0.0, 1.0), smooth_caps=True):
+    """
+    A solid turned about the vertical axis, centred at app `centre`: `profile`
+    is a list of (radius, height) from the base up, heights from 0 to the
+    part's height, like the app's `LatheGeometry` knobs. A profile point with
+    radius 0 closes that end. `flutes` cuts grooves into the points whose
+    height lies in `flute_band` (fractions of the full height).
+    """
+    bm = bmesh.new()
+    count = max(segments, flutes * 4) if flutes else segments
+    top = max(y for _, y in profile)
+    rings = []
+    for r, y in profile:
+        if r == 0:
+            rings.append([bm.verts.new((0, 0, y - top / 2))])
+            continue
+        fluted = flutes and flute_band[0] <= y / top <= flute_band[1]
+        ring_verts = []
+        for i in range(count):
+            angle = 2 * math.pi * i / count
+            radius = r - flute_depth if fluted and i % 4 >= 2 else r
+            ring_verts.append(bm.verts.new((radius * math.cos(angle), radius * math.sin(angle), y - top / 2)))
+        rings.append(ring_verts)
+    for lower, upper in zip(rings, rings[1:]):
+        if len(lower) == 1 and len(upper) == 1:
+            continue
+        for i in range(count):
+            j = (i + 1) % count
+            if len(lower) == 1:
+                bm.faces.new((lower[0], upper[i], upper[j]))
+            elif len(upper) == 1:
+                bm.faces.new((lower[i], lower[j], upper[0]))
+            else:
+                bm.faces.new((lower[i], lower[j], upper[j], upper[i]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = mesh_object(name, bm)
+    obj.location = at(*centre)
+    return obj
+
+
+def sphere(name, radius, centre, segments=28):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=segments // 2, radius=radius)
+    obj = mesh_object(name, bm)
+    obj.location = at(*centre)
     return obj
 
 
@@ -357,6 +407,24 @@ def assign(obj, mat):
 
 
 # ---- Export ----
+
+
+def centred_at(obj, centre):
+    """
+    Records where a control's node must be centred, in app coordinates: where
+    the manifest's primitive is centred. `set_origin` moves it there once the
+    mesh is final.
+    """
+    obj['centre'] = tuple(at(*centre))
+    return obj
+
+
+def set_origin(obj, point):
+    """Moves an object's origin to a Blender-space point, leaving its mesh where it is."""
+    offset = point - obj.matrix_world.translation
+    obj.data.transform(Matrix.Translation(-offset))
+    obj.location = obj.location + offset
+    del obj['centre']
 
 
 def pivot(obj):
