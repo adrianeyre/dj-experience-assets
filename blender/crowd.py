@@ -5,7 +5,9 @@ GLB ready for the compression pipeline.
 
     blender -b --factory-startup -P blender/crowd.py -- \
         --sources sources/makehuman --seed 156 --out out/raw/crowd.glb \
-        [--stats out/raw/crowd.json] [--renders docs/crowd]
+        [--stats out/raw/crowd.json] [--renders docs/crowd] \
+        [--motion sources/cmu --animations out/raw/crowd-animations.bin] \
+        [--motion-renders docs/crowd/animations]
 
 What it makes:
 - 16 bodies (12 adults of a range of builds, heights and sexes, 2 children
@@ -16,7 +18,10 @@ What it makes:
   person is 4,000-6,000 triangles near and 600-800 far.
 
 The same seed gives the same bytes. `--renders` also renders every body in
-every outfit under one lighting set-up (crowd_render.py).
+every outfit under one lighting set-up (crowd_render.py). With `--motion`,
+it also bakes the animations (crowd_motion.py, app issue #157) into the bone
+animation texture at `--animations`, and `--motion-renders` renders a
+turntable of every clip (crowd_motion_render.py).
 """
 
 import argparse
@@ -31,7 +36,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 import crowd_body as cb  # noqa: E402
 import crowd_gltf  # noqa: E402
+import crowd_motion as cm  # noqa: E402
 import crowd_parts as cp  # noqa: E402
+
+# The body the clips' turntable renders are drawn on.
+MOTION_MODEL = 'adult-07'
 
 # Person budgets (ADR-0054): triangles per person, body + outfit + hair.
 BUDGET = {'near': (4000, 6000), 'far': (600, 800)}
@@ -85,6 +94,9 @@ def args():
     parser.add_argument('--stats')
     parser.add_argument('--renders')
     parser.add_argument('--samples', type=int, default=48)
+    parser.add_argument('--motion', help='the CMU BVH sources (sources/cmu); with --animations, bakes the clips')
+    parser.add_argument('--animations', help='where to write the bone animation texture')
+    parser.add_argument('--motion-renders', help='where to render the clips (default: <renders>/animations)')
     return parser.parse_args(argv)
 
 
@@ -173,6 +185,16 @@ def build(options):
 
     stats = catalogue(options, skeleton, parts, bodies, seconds)
     problems = check(stats)
+    texture = clips = None
+    if options.motion and options.animations:
+        started = time.perf_counter()
+        rig = cm.Rig(skeleton)
+        texture, clips, _ = cm.bake(rig, options.motion)
+        with open(options.animations, 'wb') as out:
+            out.write(np.ascontiguousarray(texture).astype('<f2').tobytes())
+        stats['animations'] = {**cm.animations_catalogue(rig, texture, clips), 'seconds': round(time.perf_counter() - started, 2)}
+        problems += cm.check(stats['animations'])
+        print(f'animations: {len([c for c in clips.values() if "timing" not in c])} clips, {texture.shape[0]} rows, baked in {stats["animations"]["seconds"]:.1f} s')
     if options.stats:
         with open(options.stats, 'w') as out:
             json.dump({**stats, 'problems': problems}, out, indent=2)
@@ -181,6 +203,14 @@ def build(options):
         import crowd_render
 
         crowd_render.render_all(options.renders, ref, parts, people, bodies, face, options.samples, options.seed)
+    motion_renders = options.motion_renders or (options.renders and os.path.join(options.renders, 'animations'))
+    if texture is not None and motion_renders:
+        import crowd_motion_render
+        info = next(b for b in bodies if b['id'] == MOTION_MODEL)
+        cut = 'tshirt' if 'tshirt' in info['outfits'] else info['outfits'][0]
+        wear = {('body', 'body'), ('outfit', cut), ('hair', info['hair'][0])}
+        person = {k: v for k, v in dict(people)[MOTION_MODEL].items() if k[:2] in wear}
+        crowd_motion_render.render_clips(motion_renders, cm.Rig(skeleton), texture, clips, person, parts)
     if problems:
         print('\n'.join(f'PROBLEM {p}' for p in problems))
         sys.exit(1)

@@ -22,13 +22,18 @@ export function buildRaw({ builder, manifest, route, out, stats }) {
 
 /**
  * Builds the crowd with `blender/crowd.py` from its CC0 sources and a seed,
- * and returns its stats (the catalogue, triangle counts and any problems)
- * and how long it took. With `renders`, also renders every body and outfit
- * into that folder.
+ * and bakes its animations from the motion capture into `animations`. Returns
+ * its stats (the catalogue, triangle counts, clips and any problems) and how
+ * long it took. With `renders`, also renders every body and outfit into that
+ * folder; with `clipRenders`, a turntable of every clip into that one.
  */
-export function buildCrowd({ sources, seed, out, stats, renders, samples }) {
+export function buildCrowd({ sources, motion, seed, out, animations, stats, renders, clipRenders, samples }) {
   const started = performance.now();
-  const extra = renders ? ['--renders', renders, '--samples', String(samples ?? 48)] : [];
+  const extra = [
+    ...(renders ? ['--renders', renders, '--samples', String(samples ?? 48)] : []),
+    ...(motion ? ['--motion', motion, '--animations', animations] : []),
+    ...(clipRenders ? ['--motion-renders', clipRenders] : []),
+  ];
   try {
     execFileSync(BLENDER, ['-b', '--factory-startup', '-P', join(ROOT, 'blender', 'crowd.py'), '--', '--sources', sources, '--seed', String(seed), '--out', out, '--stats', stats, ...extra], {
       stdio: ['ignore', 'ignore', 'inherit'],

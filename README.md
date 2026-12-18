@@ -1,6 +1,16 @@
 # DJ Experience assets
 
-Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://adrianeyre.github.io/dj-experience-assets/** (from `docs/`). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
+Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://dj-experience-assets.adrianeyre.co.uk** (from `docs/`; `docs/CNAME` sets the domain, and `https://adrianeyre.github.io/dj-experience-assets/` redirects to it). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
+
+## Custom domain
+
+The site's domain is set by `docs/CNAME`. It resolves only while Cloudflare (which serves DNS for `adrianeyre.co.uk`) has this record:
+
+| Type | Name | Target | Proxy |
+| --- | --- | --- | --- |
+| `CNAME` | `dj-experience-assets` | `adrianeyre.github.io` | Proxied |
+
+Without it, the domain doesn't resolve, and because GitHub redirects the github.io address to the custom domain, the whole site goes down, including the asset copy in the app's build. The record is proxied, so Cloudflare serves the site's HTTPS certificate and redirects HTTP to HTTPS, like the other `adrianeyre.co.uk` sites.
 
 ## How the app uses them
 
@@ -37,11 +47,11 @@ Needs Blender 5.3+ on the `PATH` (or `BLENDER=/path/to/blender`), [Basis Univers
 ```sh
 pnpm install
 pnpm textures                      # only for the cc0 route: fetches CC0 textures into sources/ (ignored)
-node pipeline/build.mjs --app <path to the app repo> --version 3 [--renders]
+node pipeline/build.mjs --app <path to the app repo> --version 4 [--renders] [--clip-renders]
 node pipeline/check.mjs
 ```
 
-`--renders` also renders the crowd into `docs/crowd/` (Cycles, a minute or two). `--replace` rebuilds a version that isn't on `main` yet.
+`--renders` also renders the crowd into `docs/crowd/` (Cycles, a minute or two), and `--clip-renders` only its animations' turntables into `docs/crowd/animations/` (Workbench, seconds). `--replace` rebuilds a version that isn't on `main` yet.
 
 `models.json` lists every model: its builder, route, the gear manifest it's built from, and its budget. The build fails if a model is over budget.
 
@@ -56,7 +66,7 @@ node pipeline/check.mjs
 
 ## The crowd
 
-`blender/crowd.py` builds the crowd's bodies (`crowd` in `models.json`, the app's issue #156). It is procedural Blender Python on a CC0 base, the MakeHuman hm08 mesh and its macro targets (`crowd-sources.json` pins them by commit and SHA-256; `pnpm crowd:sources` or the build fetches them into `sources/makehuman/`, which is ignored). The same seed (156) gives the same bytes, and the build takes about 2 seconds inside Blender.
+`blender/crowd.py` builds the crowd's bodies (`crowd` in `models.json`, the app's issue #156). It is procedural Blender Python on a CC0 base, the MakeHuman hm08 mesh and its macro targets (`crowd-sources.json` pins them by commit and SHA-256; `pnpm crowd:sources` or the build fetches them into `sources/makehuman/`, which is ignored, along with the motion capture below into `sources/cmu/`). The same seed (156) gives the same bytes, and the build takes about 2 seconds inside Blender.
 
 - **16 bodies**: 12 adults (a range of builds, heights and sexes), 2 children and 2 older adults, each a blend of the macro targets.
 - **One shared skeleton** of 29 bones: 26 that deform, and `prop-hand-l`, `prop-hand-r` and `prop-head` for phones, lighters and headphones. Every body is refitted to it, so one animation set drives them all; a body's natural height is in the manifest, and the app scales an instance by `scale` (height ÷ skeleton height).
@@ -68,10 +78,24 @@ The manifest entry carries the catalogue under `crowd`: the skeleton, level-of-d
 
 [`docs/crowd/`](docs/crowd/) has renders of every body in every outfit under one lighting set-up, with hair, level-of-detail and Booth-view sheets. The sources and their licences are in [`SOURCES.md`](SOURCES.md).
 
+### Animations
+
+`blender/crowd_motion.py` bakes the crowd's animations (the app's issue #157) into one **bone animation texture**, `models/crowd-animations.bin` beside the crowd GLB from version 4, as ADR-0054 and the spike chose. The build takes under a second.
+
+- **Motion capture** from the CMU Graphics Lab database (`crowd-motion-sources.json` pins 8 clips) is retargeted on to the shared skeleton. Each crowd bone copies the world rotation of the dancer's bone it maps to, turned from the dancer's T-pose on to the crowd's A-pose, so limbs point where the dancer's did, in the crowd's proportions.
+- **Loops**: each clip is cut into a loop a whole (even) number of beats long. A dance's reference tempo comes from the bounce of the dancer's hips when it clearly repeats, and otherwise from the tempo (100–135 BPM) whose loop ends match best; idle clips use 120 BPM. The dancer's travel and turn across the loop are taken out (a walk keeps its `metresPerBeat`), the loop is turned to face the Booth on average, and what is left of the seam is spread over the whole loop.
+- **Keyed by hand**: nodding and two-stepping, the jumps with hands up, and the reactions motion capture lacks (booing, turning away, looking aside, murmuring, cheering, a phone or lighter held up, crowd surfing, shouting, standing at the side) are poses over beats, with leg IK keeping planted feet still.
+- **Energy Groups**: idle sway, groove (nodding and two-stepping), full dancing and jumping, each with at least 3 loops. Each loop also has a half-time and a double-time version that share its rows and count them as twice or half as many beats.
+- **The texture**: RGBA16F, 87 texels wide (three a bone: the rows of its 3×4 matrix) and one row a frame at 8 frames a beat. Every clip's rows sit one after another, 1,184 rows in all, within WebGL2's 2,048. A bone's matrix moves a point of the bind pose (metres, glTF space) to where it is posed; the GLB's positions are quantised, so the app multiplies it by the rest skinning matrix (joint world × inverse bind), which is the same for every bone. The manifest's `crowd.animations.format.layout` says the same.
+
+The manifest's `crowd.animations` lists every clip (its rows, frames, beats, reference BPM, loop points, source, and the prop a clip `holds` in a hand bone), the Energy Groups by timing, the download (1.58 MB gzipped with the bodies, against a 3 MB budget) and the sources. The build and `pipeline/check.mjs` check it again from the float16 data: every loop's seam (no bone moves further from the last frame to the first than in the frames beside it), beat and frame counts, the groups and their timings, every reaction, the 2,048-row limit, the download budget, and every motion capture clip listed in `SOURCES.md`.
+
+[`docs/crowd/animations/`](docs/crowd/animations/) has a turntable of every clip: a body at eight moments across the loop, each turned a further 45°, skinned from the baked texture itself.
+
 ## The sourcing spike
 
 `node pipeline/spike.mjs --app <path to the app repo>` builds the same Deck Model through each route that can be produced here, compresses both and renders them under one lighting set-up: [`docs/spike/`](docs/spike/) has the renders and `results.json`. The decision and the routes that couldn't be produced here (a freelancer, bought models) are in the app's ADR-0047. The recorded results come from the placeholder digital Deck the app had then (41,324 triangles); the production Decks are smaller.
 
 ## Licence
 
-MIT, like the app. The models are original designs (the app's ADR-0023). The `cc0` route's textures come from [ambientCG](https://ambientcg.com) under CC0, and the crowd is built from MakeHuman's CC0 base mesh and targets (none of MakeHuman's AGPL code, rig or weights): see [`SOURCES.md`](SOURCES.md).
+MIT, like the app. The models are original designs (the app's ADR-0023). The `cc0` route's textures come from [ambientCG](https://ambientcg.com) under CC0, and the crowd is built from MakeHuman's CC0 base mesh and targets (none of MakeHuman's AGPL code, rig or weights), with animations from the CMU motion capture database (free for all uses): see [`SOURCES.md`](SOURCES.md).
