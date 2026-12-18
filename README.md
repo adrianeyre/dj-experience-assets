@@ -37,9 +37,11 @@ Needs Blender 5.3+ on the `PATH` (or `BLENDER=/path/to/blender`), [Basis Univers
 ```sh
 pnpm install
 pnpm textures                      # only for the cc0 route: fetches CC0 textures into sources/ (ignored)
-node pipeline/build.mjs --app <path to the app repo> --version 2
+node pipeline/build.mjs --app <path to the app repo> --version 3 [--renders]
 node pipeline/check.mjs
 ```
+
+`--renders` also renders the crowd into `docs/crowd/` (Cycles, a minute or two). `--replace` rebuilds a version that isn't on `main` yet.
 
 `models.json` lists every model: its builder, route, the gear manifest it's built from, and its budget. The build fails if a model is over budget.
 
@@ -49,8 +51,22 @@ node pipeline/check.mjs
 | --- | ---: | ---: | ---: | ---: |
 | Hero gear (Decks, Mixers) | 30,000 | 1024² | 10 | 2 MB |
 | Venue (whole room) | 150,000 | 2048² | 24 | 15 MB |
-| Crowd member (instanced, LOD0) | 3,000 | 512² | 3 | 250 kB |
+| Crowd (all bodies, outfits and hair) | 4,000–6,000 a person near, 600–800 far | 512² | 3 | 2 MB |
 | Prop | 5,000 | 512² | 3 | 300 kB |
+
+## The crowd
+
+`blender/crowd.py` builds the crowd's bodies (`crowd` in `models.json`, the app's issue #156). It is procedural Blender Python on a CC0 base, the MakeHuman hm08 mesh and its macro targets (`crowd-sources.json` pins them by commit and SHA-256; `pnpm crowd:sources` or the build fetches them into `sources/makehuman/`, which is ignored). The same seed (156) gives the same bytes, and the build takes about 2 seconds inside Blender.
+
+- **16 bodies**: 12 adults (a range of builds, heights and sexes), 2 children and 2 older adults, each a blend of the macro targets.
+- **One shared skeleton** of 29 bones: 26 that deform, and `prop-hand-l`, `prop-hand-r` and `prop-head` for phones, lighters and headphones. Every body is refitted to it, so one animation set drives them all; a body's natural height is in the manifest, and the app scales an instance by `scale` (height ÷ skeleton height).
+- **5 outfit cuts** (T-shirt, vest, shirt, hoodie, dress) and **6 hair styles** (crop, short, curly, bob, long, bun). Each body has 3–4 cuts and 4–6 styles: 273 combinations.
+- **Two levels of detail**: near (4,000–6,000 triangles a person) and far (600–800). Each part is decimated once, on the reference body, and bound to its surface, so a part's topology is the same on every body.
+- **Tinting**: `COLOR_0` is a tint mask. RGB weigh the part's three slots (`tints` in the manifest: skin/hair/white for the body, top/bottoms/shoes for outfits, hair for hair) and A is a shade. The app fills the slots from the Venue's `clothes`, skin and hair palettes (grey hair for older guests). A 256² face map (brows, lips, eyes and shading, KTX2) is the skin material's occlusion texture. `shading` in the manifest gives the formulas.
+
+The manifest entry carries the catalogue under `crowd`: the skeleton, level-of-detail budgets, tint slots, shading, every body (age group, sex, build, height, scale, outfits, hair) and the node names (`<body>-body-<lod>`, `<body>-outfit-<cut>-<lod>`, `<body>-hair-<style>-<lod>`). The build and `pipeline/check.mjs` check it: triangle counts, one shared skeleton, the attachment bones, every listed node resolving, and the sources' licence.
+
+[`docs/crowd/`](docs/crowd/) has renders of every body in every outfit under one lighting set-up, with hair, level-of-detail and Booth-view sheets. The sources and their licences are in [`SOURCES.md`](SOURCES.md).
 
 ## The sourcing spike
 
@@ -58,4 +74,4 @@ node pipeline/check.mjs
 
 ## Licence
 
-MIT, like the app. The models are original designs (the app's ADR-0023). The `cc0` route's textures come from [ambientCG](https://ambientcg.com) under CC0.
+MIT, like the app. The models are original designs (the app's ADR-0023). The `cc0` route's textures come from [ambientCG](https://ambientcg.com) under CC0, and the crowd is built from MakeHuman's CC0 base mesh and targets (none of MakeHuman's AGPL code, rig or weights): see [`SOURCES.md`](SOURCES.md).

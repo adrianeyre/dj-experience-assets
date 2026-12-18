@@ -1,6 +1,8 @@
 // Checks the repo and every published version:
 // - each manifest's models exist, match their size and SHA-256, parse as
 //   glTF, and use Meshopt geometry and KTX2 textures only;
+// - a crowd (pipeline/crowd.mjs) has one shared skeleton with its attachment
+//   bones, every person within budget and CC0 sources, listed in SOURCES.md;
 // - no Blender source files or raw textures are committed, and no Git LFS;
 // - with `--base <ref>`, no file in a version published on <ref> changed.
 //
@@ -12,6 +14,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from './blender.mjs';
 import { geometryStats, io } from './compress.mjs';
+import { checkCrowd } from './crowd.mjs';
 import { versions } from './site.mjs';
 
 const { values } = parseArgs({ options: { base: { type: 'string' } } });
@@ -40,6 +43,11 @@ for (const version of versions(docs)) {
     for (const texture of images) if (texture.getMimeType() !== 'image/ktx2') problems.push(`${where}: texture "${texture.getName()}" is ${texture.getMimeType()}, not KTX2`);
     const { nodes } = geometryStats(document);
     for (const node of model.nodes) if (!nodes.includes(node)) problems.push(`${where}: the manifest lists node "${node}", which the model doesn't have`);
+    if (model.crowd) {
+      problems.push(...checkCrowd(where, document, model.crowd));
+      const note = existsSync(join(ROOT, 'SOURCES.md')) ? readFileSync(join(ROOT, 'SOURCES.md'), 'utf8') : '';
+      for (const source of model.crowd.sources) if (!note.includes(source.url)) problems.push(`${where}: SOURCES.md doesn't record the source ${source.url}`);
+    }
   }
 }
 
@@ -47,7 +55,7 @@ for (const version of versions(docs)) {
 const tracked = git('ls-files').split('\n').filter(Boolean);
 for (const file of tracked) {
   if (/\.(blend\d*|psd|kra|exr|hdr|tga|tiff?)$/i.test(file)) problems.push(`${file}: source files aren't committed`);
-  if (/\.(png|jpe?g|webp)$/i.test(file) && !file.startsWith('docs/spike/')) problems.push(`${file}: raw textures aren't committed (only spike review renders are)`);
+  if (/\.(png|jpe?g|webp)$/i.test(file) && !/^docs\/(spike|crowd)\//.test(file)) problems.push(`${file}: raw textures aren't committed (only review renders, in docs/spike/ and docs/crowd/, are)`);
 }
 if (existsSync(join(ROOT, '.gitattributes')) && /filter=lfs/.test(readFileSync(join(ROOT, '.gitattributes'), 'utf8'))) problems.push('.gitattributes uses Git LFS');
 
