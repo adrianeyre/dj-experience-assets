@@ -10,6 +10,7 @@
   },
   "scripts": {
     "textures": "node pipeline/fetch-textures.mjs",
+    "crowd:sources": "node pipeline/fetch-crowd-sources.mjs",
     "build": "node pipeline/build.mjs",
     "check": "node pipeline/check.mjs",
     "spike": "node pipeline/spike.mjs"

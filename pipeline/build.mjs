@@ -3,18 +3,21 @@
 // The app pins one version (ADR-0024 in the app repo), so a published version
 // is never changed: fixes and new models go in the next version.
 //
-//     node pipeline/build.mjs --app ../dj-experience --version 2
+//     node pipeline/build.mjs --app ../dj-experience --version 3 [--renders]
 //
-// `--replace` rebuilds a version that hasn't been published yet.
+// `--replace` rebuilds a version that hasn't been published yet. `--renders`
+// also renders every crowd body in every outfit into docs/crowd/.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ROOT, buildRaw } from './blender.mjs';
-import { compress } from './compress.mjs';
+import { ROOT, buildCrowd, buildRaw } from './blender.mjs';
+import { compress, io } from './compress.mjs';
+import { checkCrowd, crowdCatalogue } from './crowd.mjs';
+import { fetchCrowdSources } from './fetch-crowd-sources.mjs';
 import { checkBudget, writeIndex } from './site.mjs';
 
-const { values } = parseArgs({ options: { app: { type: 'string' }, version: { type: 'string' }, replace: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { app: { type: 'string' }, version: { type: 'string' }, replace: { type: 'boolean', default: false }, renders: { type: 'boolean', default: false } } });
 if (!values.app || !values.version) throw new Error('Pass --app <path to the app repo> and --version <n>');
 const version = Number(values.version);
 if (!Number.isInteger(version) || version < 1) throw new Error('--version must be a whole number from 1');
@@ -35,9 +38,13 @@ for (const model of config.models) {
   const budget = config.budgets[model.budget];
   if (!budget) throw new Error(`${model.id}: no budget called "${model.budget}"`);
   const rawGlb = join(raw, `${model.id}.glb`);
-  const built = buildRaw({ builder: model.builder, manifest: resolve(values.app, model.manifest), route: model.route, out: rawGlb, stats: join(raw, `${model.id}.json`) });
+  const stats = join(raw, `${model.id}.json`);
+  const crowd = model.builder === 'crowd';
+  const built = crowd
+    ? buildCrowd({ sources: await fetchCrowdSources(), seed: model.seed, out: rawGlb, stats, renders: values.renders ? join(ROOT, 'docs', 'crowd') : undefined })
+    : buildRaw({ builder: model.builder, manifest: resolve(values.app, model.manifest), route: model.route, out: rawGlb, stats });
   const file = `models/${model.id}.glb`;
-  const result = await compress(rawGlb, join(folder, file), { maxTextureSize: budget.maxTextureSize });
+  const result = await compress(rawGlb, join(folder, file), { maxTextureSize: budget.maxTextureSize, quantizationVolume: crowd ? 'scene' : 'mesh' });
   problems.push(...checkBudget(model.id, result, budget));
   const bytes = readFileSync(join(folder, file));
   models[model.id] = {
@@ -47,8 +54,12 @@ for (const model of config.models) {
     triangles: result.triangles,
     textures: result.textures.map(({ size, role }) => ({ size, role })),
     nodes: result.nodes,
-    source: { builder: model.builder, route: model.route, manifest: model.manifest },
+    source: crowd ? { builder: model.builder, route: model.route, seed: model.seed, sources: model.sources } : { builder: model.builder, route: model.route, manifest: model.manifest },
   };
+  if (crowd) {
+    models[model.id].crowd = crowdCatalogue(built, budget);
+    problems.push(...checkCrowd(model.id, await io.readBinary(new Uint8Array(bytes)), models[model.id].crowd));
+  }
   console.log(`${model.id}: ${result.triangles} triangles, ${(result.bytes / 1e6).toFixed(2)} MB, ${result.textures.length} textures (${built.seconds.toFixed(1)} s in Blender)`);
 }
 if (problems.length > 0) {

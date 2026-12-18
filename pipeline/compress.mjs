@@ -68,10 +68,16 @@ function encodeKtx2(bytes, extension, role, maxSize, size, work, index) {
 /**
  * Compresses `input` (a raw GLB) to `output`. Returns what it wrote, for the
  * asset manifest and the budget check.
+ *
+ * `quantizationVolume: 'scene'` quantises every mesh in one volume. The crowd
+ * needs it: quantising writes the dequantising transform into a skinned
+ * mesh's inverse bind matrices, and only one shared volume keeps one skin
+ * that every body uses (the skins quantising clones are merged again).
  */
-export async function compress(input, output, { maxTextureSize = 1024 } = {}) {
+export async function compress(input, output, { maxTextureSize = 1024, quantizationVolume = 'mesh' } = {}) {
   const document = await io.read(input);
-  await document.transform(dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  await document.transform(dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizationVolume }));
+  mergeSkins(document);
 
   const roles = textureRoles(document);
   const work = mkdtempSync(join(tmpdir(), 'dj-assets-'));
@@ -94,6 +100,22 @@ export async function compress(input, output, { maxTextureSize = 1024 } = {}) {
   const glb = await io.writeBinary(document);
   writeFileSync(output, glb);
   return { bytes: glb.byteLength, textures, ...geometryStats(document) };
+}
+
+/** Merges skins with the same joints and inverse bind matrices into one. */
+function mergeSkins(document) {
+  const kept = [];
+  const key = (skin) => `${skin.listJoints().map((joint) => joint.getName()).join(',')}|${Array.from(skin.getInverseBindMatrices()?.getArray() ?? []).join(',')}`;
+  for (const skin of document.getRoot().listSkins()) {
+    const same = kept.find((other) => key(other) === key(skin));
+    if (!same) {
+      kept.push(skin);
+      continue;
+    }
+    for (const node of document.getRoot().listNodes()) if (node.getSkin() === skin) node.setSkin(same);
+    skin.dispose();
+  }
+  for (const accessor of document.getRoot().listAccessors()) if (accessor.listParents().length === 1) accessor.dispose();
 }
 
 /** Triangles and named nodes, read back from a document. */

@@ -14,7 +14,7 @@ export function versions(docs) {
 /** Checks a compressed model against its budget; returns problems. */
 export function checkBudget(id, result, budget) {
   const problems = [];
-  if (result.triangles > budget.triangles) problems.push(`${id} has ${result.triangles} triangles; the budget is ${budget.triangles}`);
+  if (budget.triangles !== undefined && result.triangles > budget.triangles) problems.push(`${id} has ${result.triangles} triangles; the budget is ${budget.triangles}`);
   if (result.bytes > budget.bytes) problems.push(`${id} is ${result.bytes} bytes; the budget is ${budget.bytes}`);
   if (result.textures.length > budget.textures) problems.push(`${id} has ${result.textures.length} textures; the budget is ${budget.textures}`);
   for (const texture of result.textures) {

@@ -1,6 +1,6 @@
 // Runs the Blender model builders headless.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const ROOT = join(import.meta.dirname, '..');
@@ -17,6 +17,26 @@ export function buildRaw({ builder, manifest, route, out, stats }) {
     ['-b', '--factory-startup', '-P', join(ROOT, 'blender', `${builder}.py`), '--', '--manifest', manifest, '--out', out, '--route', route, '--textures', join(ROOT, 'sources', 'textures'), '--stats', stats],
     { stdio: ['ignore', 'ignore', 'inherit'] },
   );
+  return { ...JSON.parse(readFileSync(stats, 'utf8')), seconds: (performance.now() - started) / 1000 };
+}
+
+/**
+ * Builds the crowd with `blender/crowd.py` from its CC0 sources and a seed,
+ * and returns its stats (the catalogue, triangle counts and any problems)
+ * and how long it took. With `renders`, also renders every body and outfit
+ * into that folder.
+ */
+export function buildCrowd({ sources, seed, out, stats, renders, samples }) {
+  const started = performance.now();
+  const extra = renders ? ['--renders', renders, '--samples', String(samples ?? 48)] : [];
+  try {
+    execFileSync(BLENDER, ['-b', '--factory-startup', '-P', join(ROOT, 'blender', 'crowd.py'), '--', '--sources', sources, '--seed', String(seed), '--out', out, '--stats', stats, ...extra], {
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  } catch (error) {
+    const problems = existsSync(stats) ? (JSON.parse(readFileSync(stats, 'utf8')).problems ?? []) : [];
+    throw new Error(`blender/crowd.py failed${problems.length ? `:\n${problems.map((p) => `  - ${p}`).join('\n')}` : ''}`, { cause: error });
+  }
   return { ...JSON.parse(readFileSync(stats, 'utf8')), seconds: (performance.now() - started) / 1000 };
 }
 
