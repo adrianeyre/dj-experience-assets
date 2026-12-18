@@ -31,7 +31,7 @@ The app pins one version (`ASSET_VERSION` in `apps/web/src/app/assets/manifest.t
 
 ## Pipeline (the app's PRD §9.3)
 
-1. **Model in Blender.** `blender/deck.py` builds a digital Deck Model from its gear manifest in the app repo, as procedural Blender Python (the sourcing route chosen in the app's ADR-0047): the chassis, panel, screen housing, the manifest's decorative parts and every control, placed exactly where the manifest puts them and named after them.
+1. **Model in Blender.** `blender/deck.py` builds a digital Deck Model from its gear manifest in the app repo, as procedural Blender Python (the sourcing route chosen in the app's ADR-0047): the chassis, panel, screen housing, the manifest's decorative parts and every control, placed exactly where the manifest puts them and named after them. `blender/sampler.py` builds a Sampler Model the same way, reusing the Deck builder's chassis, controls and materials, and adds a sampler's pad lattice, step LEDs, side rails, palm rest and rear sockets.
 2. **Export glTF** (an uncompressed GLB in `out/raw/`).
 3. **Compress geometry with Meshopt** and quantise it (`pipeline/compress.mjs`, with glTF Transform).
 4. **Compress textures to KTX2** with Basis Universal: ETC1S for colour and data maps, UASTC for normal maps.

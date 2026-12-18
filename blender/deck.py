@@ -292,17 +292,8 @@ def finish(objects, mats):
             kit.box_uv(obj, 10.0)
 
 
-def main():
-    options = args()
-    with open(options.manifest) as handle:
-        manifest = json.load(handle)
-    if manifest['kind'] != 'deck' or manifest['style'] != 'digital':
-        raise SystemExit(f'{manifest["id"]} is not a digital Deck Model')
-    for control in manifest['controls']:
-        control['mesh'].setdefault('node', control['id'])
-    kit.reset_scene()
-    mats = Materials(options.route, options.textures)
-    body_obj, controls = build(manifest, mats)
+def export(options, manifest, body_obj, controls, mats, label):
+    """Finishes the model, puts each control on its pivot, exports the GLB and writes the stats. Shared with the other gear builders."""
     objects = [body_obj, *controls]
     finish(objects, mats)
     for obj in controls:
@@ -321,7 +312,24 @@ def main():
     if options.stats:
         with open(options.stats, 'w') as handle:
             json.dump(stats, handle, indent=2)
-    print('DECK_STATS', json.dumps({k: stats[k] for k in ('id', 'route', 'triangles')}))
+    print(label, json.dumps({k: stats[k] for k in ('id', 'route', 'triangles')}))
+    return stats
 
 
-main()
+def main():
+    options = args()
+    with open(options.manifest) as handle:
+        manifest = json.load(handle)
+    if manifest['kind'] != 'deck' or manifest['style'] != 'digital':
+        raise SystemExit(f'{manifest["id"]} is not a digital Deck Model')
+    for control in manifest['controls']:
+        control['mesh'].setdefault('node', control['id'])
+    kit.reset_scene()
+    mats = Materials(options.route, options.textures)
+    body_obj, controls = build(manifest, mats)
+    export(options, manifest, body_obj, controls, mats, 'DECK_STATS')
+
+
+# Blender runs a `-P` script as __main__; the other gear builders import this one.
+if __name__ == '__main__':
+    main()
