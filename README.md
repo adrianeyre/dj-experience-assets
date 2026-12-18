@@ -8,9 +8,9 @@ The site's domain is set by `docs/CNAME`. It resolves only while Cloudflare (whi
 
 | Type | Name | Target | Proxy |
 | --- | --- | --- | --- |
-| `CNAME` | `dj-experience-assets` | `adrianeyre.github.io` | DNS only |
+| `CNAME` | `dj-experience-assets` | `adrianeyre.github.io` | Proxied |
 
-Without it, the domain doesn't resolve, and because GitHub redirects the github.io address to the custom domain, the whole site goes down, including the asset copy in the app's build. Keep the record DNS only so GitHub can issue the site's HTTPS certificate, then turn on **Enforce HTTPS** in the repo's Pages settings.
+Without it, the domain doesn't resolve, and because GitHub redirects the github.io address to the custom domain, the whole site goes down, including the asset copy in the app's build. The record is proxied, so Cloudflare serves the site's HTTPS certificate and redirects HTTP to HTTPS, like the other `adrianeyre.co.uk` sites.
 
 ## How the app uses them
 
