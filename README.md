@@ -1,6 +1,16 @@
 # DJ Experience assets
 
-Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://adrianeyre.github.io/dj-experience-assets/** (from `docs/`). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
+Compressed 3D assets for [DJ Experience](https://dj-experience.adrianeyre.co.uk), published to their own GitHub Pages site at **https://dj-experience-assets.adrianeyre.co.uk** (from `docs/`; `docs/CNAME` sets the domain, and `https://adrianeyre.github.io/dj-experience-assets/` redirects to it). Keeping them out of the app repo stops models of several MB, re-exported again and again, from bloating its history; this repo's history can be squashed without touching the code (the app's ADR-0024).
+
+## Custom domain
+
+The site's domain is set by `docs/CNAME`. It resolves only while Cloudflare (which serves DNS for `adrianeyre.co.uk`) has this record:
+
+| Type | Name | Target | Proxy |
+| --- | --- | --- | --- |
+| `CNAME` | `dj-experience-assets` | `adrianeyre.github.io` | DNS only |
+
+Without it, the domain doesn't resolve, and because GitHub redirects the github.io address to the custom domain, the whole site goes down, including the asset copy in the app's build. Keep the record DNS only so GitHub can issue the site's HTTPS certificate, then turn on **Enforce HTTPS** in the repo's Pages settings.
 
 ## How the app uses them
 
