@@ -98,6 +98,8 @@ def args():
     parser.add_argument('--motion', help='the CMU BVH sources (sources/cmu); with --animations, bakes the clips')
     parser.add_argument('--animations', help='where to write the bone animation texture')
     parser.add_argument('--motion-renders', help='where to render the clips (default: <renders>/animations)')
+    parser.add_argument('--strip-renders', help='where to render front-view strips of clips, for judging motion by eye')
+    parser.add_argument('--strip-clips', help='the clips to strip-render, comma separated (default: all)')
     return parser.parse_args(argv)
 
 
@@ -219,6 +221,14 @@ def build(options):
         wear = {('body', 'body'), ('outfit', cut), ('hair', info['hair'][0])}
         person = {k: v for k, v in dict(people)[MOTION_MODEL].items() if k[:2] in wear}
         crowd_motion_render.render_clips(motion_renders, cm.Rig(skeleton), texture, clips, person, parts)
+    if texture is not None and options.strip_renders:
+        import crowd_motion_render
+        info = next(b for b in bodies if b['id'] == MOTION_MODEL)
+        cut = 'tshirt' if 'tshirt' in info['outfits'] else info['outfits'][0]
+        wear = {('body', 'body'), ('outfit', cut), ('hair', info['hair'][0])}
+        person = {k: v for k, v in dict(people)[MOTION_MODEL].items() if k[:2] in wear}
+        only = set(options.strip_clips.split(',')) if options.strip_clips else None
+        crowd_motion_render.render_strips(options.strip_renders, cm.Rig(skeleton), texture, clips, person, parts, only)
     if problems:
         print('\n'.join(f'PROBLEM {p}' for p in problems))
         sys.exit(1)

@@ -140,3 +140,47 @@ def _matrix(basis, location, size):
     m[:3, :3] = basis * np.array(size)[None, :]
     m[:3, 3] = location
     return Matrix(m.tolist())
+
+
+STRIP_POSES = 16
+
+
+def render_strips(out_dir, rig, texture, catalogue, person, parts, only=None):
+    """
+    A strip of every clip in `only` (all, if None) for judging motion by eye:
+    the body seen from the front and a little above, as from the Booth, at
+    16 moments evenly across the loop, in two rows of eight.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    keys = [k for k in person if k[2] == 'near']
+    for entry in catalogue.values():
+        if 'timing' in entry or (only and entry['id'] not in only):
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        stage(8 * 0.9 + 0.4)
+        scene = bpy.context.scene
+        scene.render.resolution_x, scene.render.resolution_y = 1800, 1000
+        scene.camera.data.ortho_scale = 8 * 0.9 + 0.4
+        scene.camera.location = (0.0, -12.0, 1.0 + 1.0 + 0.6)
+        scene.camera.rotation_euler = (math.radians(87), 0.0, 0.0)
+        crop = os.environ.get('STRIP_CROP')  # 'x0,x1,y0,y1' fractions, for a close look (development only)
+        if crop:
+            x0, x1, y0, y1 = (float(v) for v in crop.split(','))
+            scene.render.resolution_x, scene.render.resolution_y = 7200, 4000
+            scene.render.use_border, scene.render.use_crop_to_border = True, True
+            scene.render.border_min_x, scene.render.border_max_x, scene.render.border_min_y, scene.render.border_max_y = x0, x1, y0, y1
+        m = from_texture(texture[entry['row']:entry['row'] + entry['frames']])
+        centre = rig.heads[0] * np.array([1, 1, 0])
+        for k in range(STRIP_POSES):
+            frame = int(round(k * entry['frames'] / STRIP_POSES)) % entry['frames']
+            angle = math.radians(-20)
+            turn = np.array([[math.cos(angle), -math.sin(angle), 0], [math.sin(angle), math.cos(angle), 0], [0, 0, 1]])
+            offset = np.array([((k % 8) - 3.5) * 0.9, 0.0, 2.15 * (1 - k // 8)])
+            place = lambda p: (p - centre) @ turn.T + offset  # noqa: E731
+            for key in keys:
+                part = parts[key]
+                positions, _ = person[key]
+                posed = skin(positions, part.joints.astype(int), part.weights.astype(np.float64), m[frame])
+                mesh_object(f'{key[0]}-{key[1]}-{k}', place(posed), part.triangles, key[0])
+        bpy.context.scene.render.filepath = os.path.join(out_dir, f'{entry["id"]}.jpg')
+        bpy.ops.render.render(write_still=True)
