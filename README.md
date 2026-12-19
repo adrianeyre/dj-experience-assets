@@ -61,7 +61,7 @@ node pipeline/check.mjs
 | --- | ---: | ---: | ---: | ---: |
 | Hero gear (Decks, Mixers) | 30,000 | 1024² | 10 | 2 MB |
 | Venue (whole room) | 150,000 | 2048² | 24 | 15 MB |
-| Crowd (all bodies, outfits and hair) | 4,000–6,000 a person near, 600–800 far | 512² | 3 | 2 MB |
+| Crowd (all bodies, outfits and hair) | 4,000–6,000 a person near, 1,700–2,300 far | 512² | 3 | 2 MB |
 | Prop | 5,000 | 512² | 3 | 300 kB |
 
 ## The crowd
@@ -71,7 +71,7 @@ node pipeline/check.mjs
 - **16 bodies**: 12 adults (a range of builds, heights and sexes), 2 children and 2 older adults, each a blend of the macro targets.
 - **One shared skeleton** of 29 bones: 26 that deform, and `prop-hand-l`, `prop-hand-r` and `prop-head` for phones, lighters and headphones. Every body is refitted to it, so one animation set drives them all; a body's natural height is in the manifest, and the app scales an instance by `scale` (height ÷ skeleton height).
 - **5 outfit cuts** (T-shirt, vest, shirt, hoodie, dress) and **6 hair styles** (crop, short, curly, bob, long, bun). Each body has 3–4 cuts and 4–6 styles: 273 combinations.
-- **Two levels of detail**: near (4,000–6,000 triangles a person) and far (600–800). Each part is decimated once, on the reference body, and bound to its surface, so a part's topology is the same on every body.
+- **Two levels of detail**: near (4,000–6,000 triangles a person) and far (1,700–2,300; 600–800 until version 6). Each part is decimated once, on the reference body, and bound to its surface, so a part's topology is the same on every body.
 - **Tinting**: `COLOR_0` is a tint mask. RGB weigh the part's three slots (`tints` in the manifest: skin/hair/white for the body, top/bottoms/shoes for outfits, hair for hair) and A is a shade. The app fills the slots from the Venue's `clothes`, skin and hair palettes (grey hair for older guests). A 256² face map (brows, lips, eyes and shading, KTX2) is the skin material's occlusion texture. `shading` in the manifest gives the formulas.
 
 The manifest entry carries the catalogue under `crowd`: the skeleton, level-of-detail budgets, tint slots, shading, every body (age group, sex, build, height, scale, outfits, hair) and the node names (`<body>-body-<lod>`, `<body>-outfit-<cut>-<lod>`, `<body>-hair-<style>-<lod>`). The build and `pipeline/check.mjs` check it: triangle counts, one shared skeleton, the attachment bones, every listed node resolving, and the sources' licence.

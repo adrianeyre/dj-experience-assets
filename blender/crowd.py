@@ -15,7 +15,7 @@ What it makes:
 - Five outfit cuts (T-shirt, vest, shirt, hoodie, dress), each body wearing
   three or four of them, and six hair styles, each body having four to six.
 - Each body, outfit and hair style at a near and a far level of detail: a
-  person is 4,000-6,000 triangles near and 600-800 far.
+  person is 4,000-6,000 triangles near and 1,700-2,300 far.
 
 The same seed gives the same bytes. `--renders` also renders every body in
 every outfit under one lighting set-up (crowd_render.py). With `--motion`,
@@ -43,7 +43,7 @@ import crowd_parts as cp  # noqa: E402
 MOTION_MODEL = 'adult-07'
 
 # Person budgets (ADR-0054): triangles per person, body + outfit + hair.
-BUDGET = {'near': (4000, 6000), 'far': (600, 800)}
+BUDGET = {'near': (4000, 6000), 'far': (1700, 2300)}
 
 # The people. Each entry: id, age group, sex (0 female to 1 male), age in
 # years, muscle and weight ranges (0 to 1, 0.5 average), natural height range

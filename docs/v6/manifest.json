@@ -1,0 +1,2394 @@
+{
+  "version": 6,
+  "models": {
+    "flagship-digital-deck": {
+      "url": "models/flagship-digital-deck.glb",
+      "bytes": 480512,
+      "sha256": "cdfa0dedebf1b232a22b31ae39bc4c6861f53b26db53eb5b9e5f5ade95529cca",
+      "triangles": 27432,
+      "textures": [
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "beat-jump-back",
+        "beat-jump-forward",
+        "beat-jump-size",
+        "body",
+        "cue",
+        "hot-cue-a",
+        "hot-cue-b",
+        "hot-cue-c",
+        "hot-cue-d",
+        "hot-cue-e",
+        "hot-cue-f",
+        "hot-cue-g",
+        "hot-cue-h",
+        "jog",
+        "jog-top",
+        "key-lock",
+        "load",
+        "loop-double",
+        "loop-halve",
+        "loop-in",
+        "loop-out",
+        "play",
+        "quantize",
+        "reloop",
+        "reverse",
+        "slip",
+        "sync",
+        "tempo",
+        "tempo-range",
+        "vinyl"
+      ],
+      "source": {
+        "builder": "deck",
+        "route": "procedural",
+        "manifest": "apps/web/src/app/gear/models/flagship-digital-deck.json"
+      }
+    },
+    "compact-digital-deck": {
+      "url": "models/compact-digital-deck.glb",
+      "bytes": 474460,
+      "sha256": "4f2c49e218ce622a6defcf24c2bcf3b6cb65efd320bef985f32e1b5d9828c799",
+      "triangles": 27432,
+      "textures": [
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "beat-jump-back",
+        "beat-jump-forward",
+        "beat-jump-size",
+        "body",
+        "cue",
+        "hot-cue-a",
+        "hot-cue-b",
+        "hot-cue-c",
+        "hot-cue-d",
+        "hot-cue-e",
+        "hot-cue-f",
+        "hot-cue-g",
+        "hot-cue-h",
+        "jog",
+        "jog-top",
+        "key-lock",
+        "load",
+        "loop-double",
+        "loop-halve",
+        "loop-in",
+        "loop-out",
+        "play",
+        "quantize",
+        "reloop",
+        "reverse",
+        "slip",
+        "sync",
+        "tempo",
+        "tempo-range",
+        "vinyl"
+      ],
+      "source": {
+        "builder": "deck",
+        "route": "procedural",
+        "manifest": "apps/web/src/app/gear/models/compact-digital-deck.json"
+      }
+    },
+    "step-sampler": {
+      "url": "models/step-sampler.glb",
+      "bytes": 414328,
+      "sha256": "60870be14fe862b1b7108cdf7e531549b4c11cc8d52b71ebe4af53d5494df69e",
+      "triangles": 26712,
+      "textures": [
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "normal"
+        },
+        {
+          "size": [
+            128,
+            128
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "body",
+        "kit",
+        "level",
+        "pad-1",
+        "pad-10",
+        "pad-11",
+        "pad-12",
+        "pad-13",
+        "pad-14",
+        "pad-15",
+        "pad-16",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "pad-5",
+        "pad-6",
+        "pad-7",
+        "pad-8",
+        "pad-9",
+        "step-1",
+        "step-10",
+        "step-11",
+        "step-12",
+        "step-13",
+        "step-14",
+        "step-15",
+        "step-16",
+        "step-2",
+        "step-3",
+        "step-4",
+        "step-5",
+        "step-6",
+        "step-7",
+        "step-8",
+        "step-9",
+        "sync",
+        "transport"
+      ],
+      "source": {
+        "builder": "sampler",
+        "route": "procedural",
+        "manifest": "apps/web/src/app/gear/models/step-sampler.json"
+      }
+    },
+    "crowd": {
+      "url": "models/crowd.glb",
+      "bytes": 1988344,
+      "sha256": "8f4f72b06085692fe4037b23d89358b50699e2d3b8b82b38200b786ab52ebb13",
+      "triangles": 255932,
+      "textures": [
+        {
+          "size": [
+            256,
+            256
+          ],
+          "role": "data"
+        }
+      ],
+      "nodes": [
+        "adult-01-body-far",
+        "adult-01-body-near",
+        "adult-01-hair-bob-far",
+        "adult-01-hair-bob-near",
+        "adult-01-hair-bun-far",
+        "adult-01-hair-bun-near",
+        "adult-01-hair-crop-far",
+        "adult-01-hair-crop-near",
+        "adult-01-hair-curly-far",
+        "adult-01-hair-curly-near",
+        "adult-01-hair-long-far",
+        "adult-01-hair-long-near",
+        "adult-01-hair-short-far",
+        "adult-01-hair-short-near",
+        "adult-01-outfit-dress-far",
+        "adult-01-outfit-dress-near",
+        "adult-01-outfit-hoodie-far",
+        "adult-01-outfit-hoodie-near",
+        "adult-01-outfit-shirt-far",
+        "adult-01-outfit-shirt-near",
+        "adult-01-outfit-vest-far",
+        "adult-01-outfit-vest-near",
+        "adult-02-body-far",
+        "adult-02-body-near",
+        "adult-02-hair-bob-far",
+        "adult-02-hair-bob-near",
+        "adult-02-hair-bun-far",
+        "adult-02-hair-bun-near",
+        "adult-02-hair-curly-far",
+        "adult-02-hair-curly-near",
+        "adult-02-hair-long-far",
+        "adult-02-hair-long-near",
+        "adult-02-hair-short-far",
+        "adult-02-hair-short-near",
+        "adult-02-outfit-dress-far",
+        "adult-02-outfit-dress-near",
+        "adult-02-outfit-hoodie-far",
+        "adult-02-outfit-hoodie-near",
+        "adult-02-outfit-shirt-far",
+        "adult-02-outfit-shirt-near",
+        "adult-02-outfit-vest-far",
+        "adult-02-outfit-vest-near",
+        "adult-03-body-far",
+        "adult-03-body-near",
+        "adult-03-hair-bob-far",
+        "adult-03-hair-bob-near",
+        "adult-03-hair-bun-far",
+        "adult-03-hair-bun-near",
+        "adult-03-hair-crop-far",
+        "adult-03-hair-crop-near",
+        "adult-03-hair-curly-far",
+        "adult-03-hair-curly-near",
+        "adult-03-hair-long-far",
+        "adult-03-hair-long-near",
+        "adult-03-outfit-dress-far",
+        "adult-03-outfit-dress-near",
+        "adult-03-outfit-hoodie-far",
+        "adult-03-outfit-hoodie-near",
+        "adult-03-outfit-shirt-far",
+        "adult-03-outfit-shirt-near",
+        "adult-03-outfit-tshirt-far",
+        "adult-03-outfit-tshirt-near",
+        "adult-04-body-far",
+        "adult-04-body-near",
+        "adult-04-hair-bob-far",
+        "adult-04-hair-bob-near",
+        "adult-04-hair-bun-far",
+        "adult-04-hair-bun-near",
+        "adult-04-hair-crop-far",
+        "adult-04-hair-crop-near",
+        "adult-04-hair-curly-far",
+        "adult-04-hair-curly-near",
+        "adult-04-hair-long-far",
+        "adult-04-hair-long-near",
+        "adult-04-hair-short-far",
+        "adult-04-hair-short-near",
+        "adult-04-outfit-dress-far",
+        "adult-04-outfit-dress-near",
+        "adult-04-outfit-hoodie-far",
+        "adult-04-outfit-hoodie-near",
+        "adult-04-outfit-shirt-far",
+        "adult-04-outfit-shirt-near",
+        "adult-04-outfit-tshirt-far",
+        "adult-04-outfit-tshirt-near",
+        "adult-05-body-far",
+        "adult-05-body-near",
+        "adult-05-hair-bob-far",
+        "adult-05-hair-bob-near",
+        "adult-05-hair-bun-far",
+        "adult-05-hair-bun-near",
+        "adult-05-hair-crop-far",
+        "adult-05-hair-crop-near",
+        "adult-05-hair-curly-far",
+        "adult-05-hair-curly-near",
+        "adult-05-hair-long-far",
+        "adult-05-hair-long-near",
+        "adult-05-outfit-dress-far",
+        "adult-05-outfit-dress-near",
+        "adult-05-outfit-hoodie-far",
+        "adult-05-outfit-hoodie-near",
+        "adult-05-outfit-tshirt-far",
+        "adult-05-outfit-tshirt-near",
+        "adult-05-outfit-vest-far",
+        "adult-05-outfit-vest-near",
+        "adult-06-body-far",
+        "adult-06-body-near",
+        "adult-06-hair-bob-far",
+        "adult-06-hair-bob-near",
+        "adult-06-hair-bun-far",
+        "adult-06-hair-bun-near",
+        "adult-06-hair-crop-far",
+        "adult-06-hair-crop-near",
+        "adult-06-hair-curly-far",
+        "adult-06-hair-curly-near",
+        "adult-06-hair-long-far",
+        "adult-06-hair-long-near",
+        "adult-06-hair-short-far",
+        "adult-06-hair-short-near",
+        "adult-06-outfit-dress-far",
+        "adult-06-outfit-dress-near",
+        "adult-06-outfit-hoodie-far",
+        "adult-06-outfit-hoodie-near",
+        "adult-06-outfit-shirt-far",
+        "adult-06-outfit-shirt-near",
+        "adult-06-outfit-tshirt-far",
+        "adult-06-outfit-tshirt-near",
+        "adult-07-body-far",
+        "adult-07-body-near",
+        "adult-07-hair-crop-far",
+        "adult-07-hair-crop-near",
+        "adult-07-hair-curly-far",
+        "adult-07-hair-curly-near",
+        "adult-07-hair-long-far",
+        "adult-07-hair-long-near",
+        "adult-07-hair-short-far",
+        "adult-07-hair-short-near",
+        "adult-07-outfit-hoodie-far",
+        "adult-07-outfit-hoodie-near",
+        "adult-07-outfit-shirt-far",
+        "adult-07-outfit-shirt-near",
+        "adult-07-outfit-tshirt-far",
+        "adult-07-outfit-tshirt-near",
+        "adult-07-outfit-vest-far",
+        "adult-07-outfit-vest-near",
+        "adult-08-body-far",
+        "adult-08-body-near",
+        "adult-08-hair-bun-far",
+        "adult-08-hair-bun-near",
+        "adult-08-hair-crop-far",
+        "adult-08-hair-crop-near",
+        "adult-08-hair-curly-far",
+        "adult-08-hair-curly-near",
+        "adult-08-hair-long-far",
+        "adult-08-hair-long-near",
+        "adult-08-hair-short-far",
+        "adult-08-hair-short-near",
+        "adult-08-outfit-hoodie-far",
+        "adult-08-outfit-hoodie-near",
+        "adult-08-outfit-shirt-far",
+        "adult-08-outfit-shirt-near",
+        "adult-08-outfit-vest-far",
+        "adult-08-outfit-vest-near",
+        "adult-09-body-far",
+        "adult-09-body-near",
+        "adult-09-hair-bun-far",
+        "adult-09-hair-bun-near",
+        "adult-09-hair-crop-far",
+        "adult-09-hair-crop-near",
+        "adult-09-hair-curly-far",
+        "adult-09-hair-curly-near",
+        "adult-09-hair-long-far",
+        "adult-09-hair-long-near",
+        "adult-09-hair-short-far",
+        "adult-09-hair-short-near",
+        "adult-09-outfit-hoodie-far",
+        "adult-09-outfit-hoodie-near",
+        "adult-09-outfit-shirt-far",
+        "adult-09-outfit-shirt-near",
+        "adult-09-outfit-tshirt-far",
+        "adult-09-outfit-tshirt-near",
+        "adult-09-outfit-vest-far",
+        "adult-09-outfit-vest-near",
+        "adult-10-body-far",
+        "adult-10-body-near",
+        "adult-10-hair-bob-far",
+        "adult-10-hair-bob-near",
+        "adult-10-hair-crop-far",
+        "adult-10-hair-crop-near",
+        "adult-10-hair-curly-far",
+        "adult-10-hair-curly-near",
+        "adult-10-hair-long-far",
+        "adult-10-hair-long-near",
+        "adult-10-hair-short-far",
+        "adult-10-hair-short-near",
+        "adult-10-outfit-shirt-far",
+        "adult-10-outfit-shirt-near",
+        "adult-10-outfit-tshirt-far",
+        "adult-10-outfit-tshirt-near",
+        "adult-10-outfit-vest-far",
+        "adult-10-outfit-vest-near",
+        "adult-11-body-far",
+        "adult-11-body-near",
+        "adult-11-hair-bun-far",
+        "adult-11-hair-bun-near",
+        "adult-11-hair-crop-far",
+        "adult-11-hair-crop-near",
+        "adult-11-hair-long-far",
+        "adult-11-hair-long-near",
+        "adult-11-hair-short-far",
+        "adult-11-hair-short-near",
+        "adult-11-outfit-shirt-far",
+        "adult-11-outfit-shirt-near",
+        "adult-11-outfit-tshirt-far",
+        "adult-11-outfit-tshirt-near",
+        "adult-11-outfit-vest-far",
+        "adult-11-outfit-vest-near",
+        "adult-12-body-far",
+        "adult-12-body-near",
+        "adult-12-hair-bun-far",
+        "adult-12-hair-bun-near",
+        "adult-12-hair-crop-far",
+        "adult-12-hair-crop-near",
+        "adult-12-hair-curly-far",
+        "adult-12-hair-curly-near",
+        "adult-12-hair-short-far",
+        "adult-12-hair-short-near",
+        "adult-12-outfit-hoodie-far",
+        "adult-12-outfit-hoodie-near",
+        "adult-12-outfit-shirt-far",
+        "adult-12-outfit-shirt-near",
+        "adult-12-outfit-vest-far",
+        "adult-12-outfit-vest-near",
+        "chest",
+        "child-01-body-far",
+        "child-01-body-near",
+        "child-01-hair-bob-far",
+        "child-01-hair-bob-near",
+        "child-01-hair-bun-far",
+        "child-01-hair-bun-near",
+        "child-01-hair-curly-far",
+        "child-01-hair-curly-near",
+        "child-01-hair-long-far",
+        "child-01-hair-long-near",
+        "child-01-hair-short-far",
+        "child-01-hair-short-near",
+        "child-01-outfit-dress-far",
+        "child-01-outfit-dress-near",
+        "child-01-outfit-hoodie-far",
+        "child-01-outfit-hoodie-near",
+        "child-01-outfit-tshirt-far",
+        "child-01-outfit-tshirt-near",
+        "child-02-body-far",
+        "child-02-body-near",
+        "child-02-hair-bob-far",
+        "child-02-hair-bob-near",
+        "child-02-hair-crop-far",
+        "child-02-hair-crop-near",
+        "child-02-hair-curly-far",
+        "child-02-hair-curly-near",
+        "child-02-hair-short-far",
+        "child-02-hair-short-near",
+        "child-02-outfit-hoodie-far",
+        "child-02-outfit-hoodie-near",
+        "child-02-outfit-tshirt-far",
+        "child-02-outfit-tshirt-near",
+        "child-02-outfit-vest-far",
+        "child-02-outfit-vest-near",
+        "clavicle-l",
+        "clavicle-r",
+        "crowd",
+        "fingers-l",
+        "fingers-r",
+        "foot-l",
+        "foot-r",
+        "forearm-l",
+        "forearm-r",
+        "hand-l",
+        "hand-r",
+        "head",
+        "hips",
+        "neck",
+        "older-01-body-far",
+        "older-01-body-near",
+        "older-01-hair-bob-far",
+        "older-01-hair-bob-near",
+        "older-01-hair-bun-far",
+        "older-01-hair-bun-near",
+        "older-01-hair-crop-far",
+        "older-01-hair-crop-near",
+        "older-01-hair-short-far",
+        "older-01-hair-short-near",
+        "older-01-outfit-dress-far",
+        "older-01-outfit-dress-near",
+        "older-01-outfit-hoodie-far",
+        "older-01-outfit-hoodie-near",
+        "older-01-outfit-shirt-far",
+        "older-01-outfit-shirt-near",
+        "older-02-body-far",
+        "older-02-body-near",
+        "older-02-hair-bun-far",
+        "older-02-hair-bun-near",
+        "older-02-hair-crop-far",
+        "older-02-hair-crop-near",
+        "older-02-hair-curly-far",
+        "older-02-hair-curly-near",
+        "older-02-hair-short-far",
+        "older-02-hair-short-near",
+        "older-02-outfit-shirt-far",
+        "older-02-outfit-shirt-near",
+        "older-02-outfit-tshirt-far",
+        "older-02-outfit-tshirt-near",
+        "older-02-outfit-vest-far",
+        "older-02-outfit-vest-near",
+        "prop-hand-l",
+        "prop-hand-r",
+        "prop-head",
+        "shin-l",
+        "shin-r",
+        "spine",
+        "thigh-l",
+        "thigh-r",
+        "thumb-l",
+        "thumb-r",
+        "toes-l",
+        "toes-r",
+        "upper-arm-l",
+        "upper-arm-r",
+        "upper-chest"
+      ],
+      "source": {
+        "builder": "crowd",
+        "route": "procedural",
+        "seed": 156,
+        "sources": "crowd-sources.json",
+        "motion": "crowd-motion-sources.json"
+      },
+      "crowd": {
+        "seed": 156,
+        "skeleton": {
+          "height": 1.6631,
+          "bones": [
+            "hips",
+            "spine",
+            "chest",
+            "upper-chest",
+            "neck",
+            "head",
+            "clavicle-l",
+            "upper-arm-l",
+            "forearm-l",
+            "hand-l",
+            "fingers-l",
+            "thumb-l",
+            "thigh-l",
+            "shin-l",
+            "foot-l",
+            "toes-l",
+            "clavicle-r",
+            "upper-arm-r",
+            "forearm-r",
+            "hand-r",
+            "fingers-r",
+            "thumb-r",
+            "thigh-r",
+            "shin-r",
+            "foot-r",
+            "toes-r",
+            "prop-hand-l",
+            "prop-hand-r",
+            "prop-head"
+          ],
+          "parents": {
+            "hips": null,
+            "spine": "hips",
+            "chest": "spine",
+            "upper-chest": "chest",
+            "neck": "upper-chest",
+            "head": "neck",
+            "clavicle-l": "upper-chest",
+            "upper-arm-l": "clavicle-l",
+            "forearm-l": "upper-arm-l",
+            "hand-l": "forearm-l",
+            "fingers-l": "hand-l",
+            "thumb-l": "hand-l",
+            "thigh-l": "hips",
+            "shin-l": "thigh-l",
+            "foot-l": "shin-l",
+            "toes-l": "foot-l",
+            "clavicle-r": "upper-chest",
+            "upper-arm-r": "clavicle-r",
+            "forearm-r": "upper-arm-r",
+            "hand-r": "forearm-r",
+            "fingers-r": "hand-r",
+            "thumb-r": "hand-r",
+            "thigh-r": "hips",
+            "shin-r": "thigh-r",
+            "foot-r": "shin-r",
+            "toes-r": "foot-r",
+            "prop-hand-l": "hand-l",
+            "prop-hand-r": "hand-r",
+            "prop-head": "head"
+          },
+          "attachments": {
+            "hand-l": "prop-hand-l",
+            "hand-r": "prop-hand-r",
+            "head": "prop-head"
+          }
+        },
+        "lods": {
+          "near": {
+            "min": 4000,
+            "max": 6000
+          },
+          "far": {
+            "min": 1700,
+            "max": 2300
+          }
+        },
+        "tints": {
+          "body": [
+            "skin",
+            "hair",
+            "white"
+          ],
+          "outfit": [
+            "top",
+            "bottoms",
+            "shoes"
+          ],
+          "hair": [
+            "hair",
+            "hair",
+            "hair"
+          ]
+        },
+        "shading": {
+          "color": "COLOR_0 is the tint mask: RGB weigh the part's three tint slots (`tints`), A is a shade the result is multiplied by.",
+          "outfit": "albedo = (R * top + G * bottoms + B * shoes) * A, each slot a colour from the Venue's `clothes` palette.",
+          "hair": "albedo = hair * A, from the hair palette (grey for older guests).",
+          "body": "albedo = mix(mix(skin, white, B), hair, face.G) * A * face.R, then mix(albedo, albedo * lip, face.B). `face` is the face map, the occlusionTexture in TEXCOORD_0: R shade, G brows, B lips. The eyes are the white slot; the face map paints their irises.",
+          "lip": [
+            0.86,
+            0.58,
+            0.56
+          ]
+        },
+        "outfits": [
+          "tshirt",
+          "vest",
+          "shirt",
+          "hoodie",
+          "dress"
+        ],
+        "hair": [
+          "crop",
+          "short",
+          "curly",
+          "bob",
+          "long",
+          "bun"
+        ],
+        "nodes": {
+          "body": "<body>-body-<lod>",
+          "outfit": "<body>-outfit-<cut>-<lod>",
+          "hair": "<body>-hair-<style>-<lod>"
+        },
+        "triangles": {
+          "body/body/near": 2996,
+          "body/body/far": 1145,
+          "outfit/tshirt/near": 1642,
+          "outfit/tshirt/far": 638,
+          "outfit/vest/near": 1444,
+          "outfit/vest/far": 558,
+          "outfit/shirt/near": 1846,
+          "outfit/shirt/far": 714,
+          "outfit/hoodie/near": 1942,
+          "outfit/hoodie/far": 754,
+          "outfit/dress/near": 1897,
+          "outfit/dress/far": 730,
+          "hair/crop/near": 320,
+          "hair/crop/far": 118,
+          "hair/short/near": 420,
+          "hair/short/far": 160,
+          "hair/curly/near": 510,
+          "hair/curly/far": 200,
+          "hair/bob/near": 558,
+          "hair/bob/far": 220,
+          "hair/long/near": 720,
+          "hair/long/far": 278,
+          "hair/bun/near": 518,
+          "hair/bun/far": 196
+        },
+        "combinations": 273,
+        "bodies": [
+          {
+            "id": "adult-01",
+            "age": "adult",
+            "sex": "female",
+            "build": "slim",
+            "height": 1.633,
+            "scale": 0.9819,
+            "outfits": [
+              "vest",
+              "shirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "short",
+              "crop"
+            ]
+          },
+          {
+            "id": "adult-02",
+            "age": "adult",
+            "sex": "female",
+            "build": "average",
+            "height": 1.659,
+            "scale": 0.9975,
+            "outfits": [
+              "vest",
+              "shirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "short"
+            ]
+          },
+          {
+            "id": "adult-03",
+            "age": "adult",
+            "sex": "female",
+            "build": "curvy",
+            "height": 1.562,
+            "scale": 0.9392,
+            "outfits": [
+              "tshirt",
+              "shirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "crop"
+            ]
+          },
+          {
+            "id": "adult-04",
+            "age": "adult",
+            "sex": "female",
+            "build": "athletic",
+            "height": 1.691,
+            "scale": 1.0168,
+            "outfits": [
+              "tshirt",
+              "shirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "short",
+              "crop"
+            ]
+          },
+          {
+            "id": "adult-05",
+            "age": "adult",
+            "sex": "female",
+            "build": "petite",
+            "height": 1.575,
+            "scale": 0.947,
+            "outfits": [
+              "tshirt",
+              "vest",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "crop"
+            ]
+          },
+          {
+            "id": "adult-06",
+            "age": "adult",
+            "sex": "female",
+            "build": "tall",
+            "height": 1.743,
+            "scale": 1.048,
+            "outfits": [
+              "tshirt",
+              "shirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "bob",
+              "long",
+              "bun",
+              "curly",
+              "short",
+              "crop"
+            ]
+          },
+          {
+            "id": "adult-07",
+            "age": "adult",
+            "sex": "male",
+            "build": "slim",
+            "height": 1.743,
+            "scale": 1.048,
+            "outfits": [
+              "tshirt",
+              "vest",
+              "shirt",
+              "hoodie"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "long"
+            ]
+          },
+          {
+            "id": "adult-08",
+            "age": "adult",
+            "sex": "male",
+            "build": "average",
+            "height": 1.793,
+            "scale": 1.0781,
+            "outfits": [
+              "vest",
+              "shirt",
+              "hoodie"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "bun",
+              "long"
+            ]
+          },
+          {
+            "id": "adult-09",
+            "age": "adult",
+            "sex": "male",
+            "build": "heavy",
+            "height": 1.727,
+            "scale": 1.0384,
+            "outfits": [
+              "tshirt",
+              "vest",
+              "shirt",
+              "hoodie"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "bun",
+              "long"
+            ]
+          },
+          {
+            "id": "adult-10",
+            "age": "adult",
+            "sex": "male",
+            "build": "muscular",
+            "height": 1.812,
+            "scale": 1.0895,
+            "outfits": [
+              "tshirt",
+              "vest",
+              "shirt"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "long",
+              "bob"
+            ]
+          },
+          {
+            "id": "adult-11",
+            "age": "adult",
+            "sex": "male",
+            "build": "tall",
+            "height": 1.877,
+            "scale": 1.1286,
+            "outfits": [
+              "tshirt",
+              "vest",
+              "shirt"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "bun",
+              "long"
+            ]
+          },
+          {
+            "id": "adult-12",
+            "age": "adult",
+            "sex": "male",
+            "build": "stocky",
+            "height": 1.647,
+            "scale": 0.9903,
+            "outfits": [
+              "vest",
+              "shirt",
+              "hoodie"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "bun"
+            ]
+          },
+          {
+            "id": "child-01",
+            "age": "child",
+            "sex": "female",
+            "build": "child",
+            "height": 1.332,
+            "scale": 0.8009,
+            "outfits": [
+              "tshirt",
+              "hoodie",
+              "dress"
+            ],
+            "hair": [
+              "long",
+              "bob",
+              "bun",
+              "curly",
+              "short"
+            ]
+          },
+          {
+            "id": "child-02",
+            "age": "child",
+            "sex": "male",
+            "build": "child",
+            "height": 1.331,
+            "scale": 0.8003,
+            "outfits": [
+              "tshirt",
+              "hoodie",
+              "vest"
+            ],
+            "hair": [
+              "short",
+              "crop",
+              "curly",
+              "bob"
+            ]
+          },
+          {
+            "id": "older-01",
+            "age": "older",
+            "sex": "female",
+            "build": "older",
+            "height": 1.601,
+            "scale": 0.9626,
+            "outfits": [
+              "shirt",
+              "dress",
+              "hoodie"
+            ],
+            "hair": [
+              "bob",
+              "short",
+              "bun",
+              "crop"
+            ]
+          },
+          {
+            "id": "older-02",
+            "age": "older",
+            "sex": "male",
+            "build": "older",
+            "height": 1.684,
+            "scale": 1.0126,
+            "outfits": [
+              "shirt",
+              "tshirt",
+              "vest"
+            ],
+            "hair": [
+              "crop",
+              "short",
+              "curly",
+              "bun"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "name": "MakeHuman base mesh (hm08) and macro targets",
+            "licence": "CC0-1.0",
+            "url": "https://github.com/makehumancommunity/makehuman/tree/3c701a8e52f09e69922e8b598d23be2d7dfc49e3/makehuman/data",
+            "files": 73
+          }
+        ],
+        "animations": {
+          "url": "models/crowd-animations.bin",
+          "bytes": 824064,
+          "sha256": "d7f7d9a0d02df55b4c459519d79aa621150440286e9c4d456a5c81a1360de76c",
+          "format": {
+            "type": "RGBA16F",
+            "width": 87,
+            "height": 1184,
+            "texelsPerBone": 3,
+            "bones": [
+              "hips",
+              "spine",
+              "chest",
+              "upper-chest",
+              "neck",
+              "head",
+              "clavicle-l",
+              "upper-arm-l",
+              "forearm-l",
+              "hand-l",
+              "fingers-l",
+              "thumb-l",
+              "thigh-l",
+              "shin-l",
+              "foot-l",
+              "toes-l",
+              "clavicle-r",
+              "upper-arm-r",
+              "forearm-r",
+              "hand-r",
+              "fingers-r",
+              "thumb-r",
+              "thigh-r",
+              "shin-r",
+              "foot-r",
+              "toes-r",
+              "prop-hand-l",
+              "prop-hand-r",
+              "prop-head"
+            ],
+            "framesPerBeat": 8,
+            "layout": "Row r is one frame. Texels 3b, 3b+1 and 3b+2 are rows 0-2 of bone b's 3x4 matrix M (b in `bones` order, the skin's joint order), which moves a point of the bind pose, in metres in glTF space, to where it is posed. Little-endian float16, rows one after another, no header. Every body and level of detail shares it. The GLB's positions are quantised: a vertex's skinning matrix for bone b is M * R, where R = joint world matrix at rest * inverse bind matrix, which is the same for every bone (the dequantize transform).",
+            "timing": "A clip of `beats` beats authored at `bpm` plays at (Track BPM / bpm) speed, so each beat lands on the Track's. Blend between the two frames either side. Half-time and double-time versions share their loop's rows."
+          },
+          "energyGroups": [
+            "idle",
+            "groove",
+            "dance",
+            "jump"
+          ],
+          "groups": {
+            "idle": {
+              "normal": [
+                "idle-wait",
+                "idle-shift",
+                "idle-still"
+              ],
+              "half-time": [
+                "idle-wait-half-time",
+                "idle-shift-half-time",
+                "idle-still-half-time"
+              ],
+              "double-time": [
+                "idle-wait-double-time",
+                "idle-shift-double-time",
+                "idle-still-double-time"
+              ]
+            },
+            "groove": {
+              "normal": [
+                "groove-nod",
+                "groove-two-step",
+                "groove-bob-clap"
+              ],
+              "half-time": [
+                "groove-nod-half-time",
+                "groove-two-step-half-time",
+                "groove-bob-clap-half-time"
+              ],
+              "double-time": [
+                "groove-nod-double-time",
+                "groove-two-step-double-time",
+                "groove-bob-clap-double-time"
+              ]
+            },
+            "dance": {
+              "normal": [
+                "dance-111",
+                "dance-113",
+                "dance-twist",
+                "dance-mickey"
+              ],
+              "half-time": [
+                "dance-111-half-time",
+                "dance-113-half-time",
+                "dance-twist-half-time",
+                "dance-mickey-half-time"
+              ],
+              "double-time": [
+                "dance-111-double-time",
+                "dance-113-double-time",
+                "dance-twist-double-time",
+                "dance-mickey-double-time"
+              ]
+            },
+            "jump": {
+              "normal": [
+                "jump-hands-up",
+                "jump-fist-pump",
+                "jump-pogo"
+              ],
+              "half-time": [
+                "jump-hands-up-half-time",
+                "jump-fist-pump-half-time",
+                "jump-pogo-half-time"
+              ],
+              "double-time": [
+                "jump-hands-up-double-time",
+                "jump-fist-pump-double-time",
+                "jump-pogo-double-time"
+              ]
+            },
+            "reaction": {
+              "normal": [
+                "boo",
+                "turn-away",
+                "look-aside",
+                "murmur",
+                "cheer",
+                "phone",
+                "lighter",
+                "crowd-surf",
+                "walk",
+                "shout",
+                "stand-side"
+              ]
+            }
+          },
+          "clips": {
+            "idle-wait": {
+              "id": "idle-wait",
+              "group": "idle",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "mocap": "CMU 137_28",
+                "description": "Normal Wait",
+                "seconds": [
+                  18.442,
+                  22.442
+                ],
+                "seamCost": 0.0194,
+                "tempoFrom": "given"
+              },
+              "row": 0,
+              "frames": 64,
+              "loop": {
+                "start": 0,
+                "end": 64
+              },
+              "seamMetres": 0.0283,
+              "stepsBesideSeamMetres": 0.0418,
+              "largestStepMetres": 0.0418
+            },
+            "idle-shift": {
+              "id": "idle-shift",
+              "group": "idle",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "mocap": "CMU 140_06",
+                "description": "Idle",
+                "seconds": [
+                  23.017,
+                  27.017
+                ],
+                "seamCost": 0.0263,
+                "tempoFrom": "given"
+              },
+              "row": 64,
+              "frames": 64,
+              "loop": {
+                "start": 64,
+                "end": 128
+              },
+              "seamMetres": 0.0421,
+              "stepsBesideSeamMetres": 0.0437,
+              "largestStepMetres": 0.0577
+            },
+            "idle-still": {
+              "id": "idle-still",
+              "group": "idle",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "mocap": "CMU 140_07",
+                "description": "Idle",
+                "seconds": [
+                  5.983,
+                  9.983
+                ],
+                "seamCost": 0.0192,
+                "tempoFrom": "given"
+              },
+              "row": 128,
+              "frames": 64,
+              "loop": {
+                "start": 128,
+                "end": 192
+              },
+              "seamMetres": 0.0165,
+              "stepsBesideSeamMetres": 0.0171,
+              "largestStepMetres": 0.02
+            },
+            "groove-nod": {
+              "id": "groove-nod",
+              "group": "groove",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "nod"
+              },
+              "row": 192,
+              "frames": 32,
+              "loop": {
+                "start": 192,
+                "end": 224
+              },
+              "seamMetres": 0.0405,
+              "stepsBesideSeamMetres": 0.0552,
+              "largestStepMetres": 0.0552
+            },
+            "groove-two-step": {
+              "id": "groove-two-step",
+              "group": "groove",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "two-step"
+              },
+              "row": 224,
+              "frames": 32,
+              "loop": {
+                "start": 224,
+                "end": 256
+              },
+              "seamMetres": 0.0507,
+              "stepsBesideSeamMetres": 0.0507,
+              "largestStepMetres": 0.051
+            },
+            "groove-bob-clap": {
+              "id": "groove-bob-clap",
+              "group": "groove",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "bob-clap"
+              },
+              "row": 256,
+              "frames": 32,
+              "loop": {
+                "start": 256,
+                "end": 288
+              },
+              "seamMetres": 0.0437,
+              "stepsBesideSeamMetres": 0.0605,
+              "largestStepMetres": 0.1482
+            },
+            "dance-111": {
+              "id": "dance-111",
+              "group": "dance",
+              "beats": 8,
+              "bpm": 126.04,
+              "source": {
+                "mocap": "CMU 111_05",
+                "description": "Dance",
+                "seconds": [
+                  1.55,
+                  5.358
+                ],
+                "seamCost": 0.0526,
+                "tempoFrom": "the best seam"
+              },
+              "row": 288,
+              "frames": 64,
+              "loop": {
+                "start": 288,
+                "end": 352
+              },
+              "seamMetres": 0.15,
+              "stepsBesideSeamMetres": 0.1673,
+              "largestStepMetres": 0.2568
+            },
+            "dance-113": {
+              "id": "dance-113",
+              "group": "dance",
+              "beats": 8,
+              "bpm": 138.46,
+              "source": {
+                "mocap": "CMU 113_04",
+                "description": "Dance",
+                "seconds": [
+                  2.033,
+                  5.5
+                ],
+                "seamCost": 0.062,
+                "tempoFrom": "the bounce of the hips"
+              },
+              "row": 352,
+              "frames": 64,
+              "loop": {
+                "start": 352,
+                "end": 416
+              },
+              "seamMetres": 0.1273,
+              "stepsBesideSeamMetres": 0.1411,
+              "largestStepMetres": 0.1763
+            },
+            "dance-twist": {
+              "id": "dance-twist",
+              "group": "dance",
+              "beats": 8,
+              "bpm": 114.06,
+              "source": {
+                "mocap": "CMU 141_12",
+                "description": "Dance, Twist",
+                "seconds": [
+                  0.383,
+                  4.592
+                ],
+                "seamCost": 0.0474,
+                "tempoFrom": "the best seam"
+              },
+              "row": 416,
+              "frames": 64,
+              "loop": {
+                "start": 416,
+                "end": 480
+              },
+              "seamMetres": 0.1778,
+              "stepsBesideSeamMetres": 0.3891,
+              "largestStepMetres": 0.4289
+            },
+            "dance-mickey": {
+              "id": "dance-mickey",
+              "group": "dance",
+              "beats": 8,
+              "bpm": 108.07,
+              "source": {
+                "mocap": "CMU 120_05",
+                "description": "Mickey Dance",
+                "seconds": [
+                  4.433,
+                  8.875
+                ],
+                "seamCost": 0.0261,
+                "tempoFrom": "the best seam"
+              },
+              "row": 480,
+              "frames": 64,
+              "loop": {
+                "start": 480,
+                "end": 544
+              },
+              "seamMetres": 0.0814,
+              "stepsBesideSeamMetres": 0.1439,
+              "largestStepMetres": 0.3497
+            },
+            "jump-hands-up": {
+              "id": "jump-hands-up",
+              "group": "jump",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "jump-hands-up"
+              },
+              "row": 544,
+              "frames": 32,
+              "loop": {
+                "start": 544,
+                "end": 576
+              },
+              "seamMetres": 0.1405,
+              "stepsBesideSeamMetres": 0.1405,
+              "largestStepMetres": 0.1507
+            },
+            "jump-fist-pump": {
+              "id": "jump-fist-pump",
+              "group": "jump",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "fist-pump"
+              },
+              "row": 576,
+              "frames": 32,
+              "loop": {
+                "start": 576,
+                "end": 608
+              },
+              "seamMetres": 0.061,
+              "stepsBesideSeamMetres": 0.061,
+              "largestStepMetres": 0.061
+            },
+            "jump-pogo": {
+              "id": "jump-pogo",
+              "group": "jump",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "pogo"
+              },
+              "row": 608,
+              "frames": 32,
+              "loop": {
+                "start": 608,
+                "end": 640
+              },
+              "seamMetres": 0.1186,
+              "stepsBesideSeamMetres": 0.1186,
+              "largestStepMetres": 0.1186
+            },
+            "boo": {
+              "id": "boo",
+              "group": "reaction",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "boo"
+              },
+              "row": 640,
+              "frames": 32,
+              "loop": {
+                "start": 640,
+                "end": 672
+              },
+              "seamMetres": 0.0369,
+              "stepsBesideSeamMetres": 0.0554,
+              "largestStepMetres": 0.0554
+            },
+            "turn-away": {
+              "id": "turn-away",
+              "group": "reaction",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "turn-away"
+              },
+              "row": 672,
+              "frames": 32,
+              "loop": {
+                "start": 672,
+                "end": 704
+              },
+              "seamMetres": 0.0088,
+              "stepsBesideSeamMetres": 0.0105,
+              "largestStepMetres": 0.0105
+            },
+            "look-aside": {
+              "id": "look-aside",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "look-aside"
+              },
+              "row": 704,
+              "frames": 64,
+              "loop": {
+                "start": 704,
+                "end": 768
+              },
+              "seamMetres": 0.0057,
+              "stepsBesideSeamMetres": 0.0057,
+              "largestStepMetres": 0.0057
+            },
+            "murmur": {
+              "id": "murmur",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "murmur"
+              },
+              "row": 768,
+              "frames": 64,
+              "loop": {
+                "start": 768,
+                "end": 832
+              },
+              "seamMetres": 0.0008,
+              "stepsBesideSeamMetres": 0.001,
+              "largestStepMetres": 0.0083
+            },
+            "cheer": {
+              "id": "cheer",
+              "group": "reaction",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "cheer"
+              },
+              "row": 832,
+              "frames": 32,
+              "loop": {
+                "start": 832,
+                "end": 864
+              },
+              "seamMetres": 0.061,
+              "stepsBesideSeamMetres": 0.061,
+              "largestStepMetres": 0.061
+            },
+            "phone": {
+              "id": "phone",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "phone"
+              },
+              "holds": {
+                "prop-hand-r": "phone"
+              },
+              "row": 864,
+              "frames": 64,
+              "loop": {
+                "start": 864,
+                "end": 928
+              },
+              "seamMetres": 0.0024,
+              "stepsBesideSeamMetres": 0.0024,
+              "largestStepMetres": 0.0026
+            },
+            "lighter": {
+              "id": "lighter",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "lighter"
+              },
+              "holds": {
+                "prop-hand-l": "lighter"
+              },
+              "row": 928,
+              "frames": 64,
+              "loop": {
+                "start": 928,
+                "end": 992
+              },
+              "seamMetres": 0.0212,
+              "stepsBesideSeamMetres": 0.0214,
+              "largestStepMetres": 0.0214
+            },
+            "crowd-surf": {
+              "id": "crowd-surf",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "crowd-surf"
+              },
+              "row": 992,
+              "frames": 64,
+              "loop": {
+                "start": 992,
+                "end": 1056
+              },
+              "seamMetres": 0.0238,
+              "stepsBesideSeamMetres": 0.0238,
+              "largestStepMetres": 0.0238
+            },
+            "walk": {
+              "id": "walk",
+              "group": "reaction",
+              "beats": 4,
+              "bpm": 111.2,
+              "source": {
+                "mocap": "CMU 07_01",
+                "description": "walk",
+                "seconds": [
+                  0.35,
+                  2.508
+                ],
+                "seamCost": 0.0302,
+                "tempoFrom": "the bounce of the hips"
+              },
+              "metresPerBeat": 0.7328,
+              "row": 1056,
+              "frames": 32,
+              "loop": {
+                "start": 1056,
+                "end": 1088
+              },
+              "seamMetres": 0.2144,
+              "stepsBesideSeamMetres": 0.1955,
+              "largestStepMetres": 0.2193
+            },
+            "shout": {
+              "id": "shout",
+              "group": "reaction",
+              "beats": 4,
+              "bpm": 120,
+              "source": {
+                "keyed": "shout"
+              },
+              "row": 1088,
+              "frames": 32,
+              "loop": {
+                "start": 1088,
+                "end": 1120
+              },
+              "seamMetres": 0.0621,
+              "stepsBesideSeamMetres": 0.0622,
+              "largestStepMetres": 0.0626
+            },
+            "stand-side": {
+              "id": "stand-side",
+              "group": "reaction",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "stand-side"
+              },
+              "row": 1120,
+              "frames": 64,
+              "loop": {
+                "start": 1120,
+                "end": 1184
+              },
+              "seamMetres": 0.0019,
+              "stepsBesideSeamMetres": 0.002,
+              "largestStepMetres": 0.0025
+            },
+            "idle-wait-half-time": {
+              "id": "idle-wait-half-time",
+              "group": "idle",
+              "row": 0,
+              "frames": 64,
+              "loop": {
+                "start": 0,
+                "end": 64
+              },
+              "source": {
+                "mocap": "CMU 137_28",
+                "description": "Normal Wait",
+                "seconds": [
+                  18.442,
+                  22.442
+                ],
+                "seamCost": 0.0194,
+                "tempoFrom": "given"
+              },
+              "of": "idle-wait",
+              "beats": 16,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "idle-wait-double-time": {
+              "id": "idle-wait-double-time",
+              "group": "idle",
+              "row": 0,
+              "frames": 64,
+              "loop": {
+                "start": 0,
+                "end": 64
+              },
+              "source": {
+                "mocap": "CMU 137_28",
+                "description": "Normal Wait",
+                "seconds": [
+                  18.442,
+                  22.442
+                ],
+                "seamCost": 0.0194,
+                "tempoFrom": "given"
+              },
+              "of": "idle-wait",
+              "beats": 4,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "idle-shift-half-time": {
+              "id": "idle-shift-half-time",
+              "group": "idle",
+              "row": 64,
+              "frames": 64,
+              "loop": {
+                "start": 64,
+                "end": 128
+              },
+              "source": {
+                "mocap": "CMU 140_06",
+                "description": "Idle",
+                "seconds": [
+                  23.017,
+                  27.017
+                ],
+                "seamCost": 0.0263,
+                "tempoFrom": "given"
+              },
+              "of": "idle-shift",
+              "beats": 16,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "idle-shift-double-time": {
+              "id": "idle-shift-double-time",
+              "group": "idle",
+              "row": 64,
+              "frames": 64,
+              "loop": {
+                "start": 64,
+                "end": 128
+              },
+              "source": {
+                "mocap": "CMU 140_06",
+                "description": "Idle",
+                "seconds": [
+                  23.017,
+                  27.017
+                ],
+                "seamCost": 0.0263,
+                "tempoFrom": "given"
+              },
+              "of": "idle-shift",
+              "beats": 4,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "idle-still-half-time": {
+              "id": "idle-still-half-time",
+              "group": "idle",
+              "row": 128,
+              "frames": 64,
+              "loop": {
+                "start": 128,
+                "end": 192
+              },
+              "source": {
+                "mocap": "CMU 140_07",
+                "description": "Idle",
+                "seconds": [
+                  5.983,
+                  9.983
+                ],
+                "seamCost": 0.0192,
+                "tempoFrom": "given"
+              },
+              "of": "idle-still",
+              "beats": 16,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "idle-still-double-time": {
+              "id": "idle-still-double-time",
+              "group": "idle",
+              "row": 128,
+              "frames": 64,
+              "loop": {
+                "start": 128,
+                "end": 192
+              },
+              "source": {
+                "mocap": "CMU 140_07",
+                "description": "Idle",
+                "seconds": [
+                  5.983,
+                  9.983
+                ],
+                "seamCost": 0.0192,
+                "tempoFrom": "given"
+              },
+              "of": "idle-still",
+              "beats": 4,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "groove-nod-half-time": {
+              "id": "groove-nod-half-time",
+              "group": "groove",
+              "row": 192,
+              "frames": 32,
+              "loop": {
+                "start": 192,
+                "end": 224
+              },
+              "source": {
+                "keyed": "nod"
+              },
+              "of": "groove-nod",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "groove-nod-double-time": {
+              "id": "groove-nod-double-time",
+              "group": "groove",
+              "row": 192,
+              "frames": 32,
+              "loop": {
+                "start": 192,
+                "end": 224
+              },
+              "source": {
+                "keyed": "nod"
+              },
+              "of": "groove-nod",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "groove-two-step-half-time": {
+              "id": "groove-two-step-half-time",
+              "group": "groove",
+              "row": 224,
+              "frames": 32,
+              "loop": {
+                "start": 224,
+                "end": 256
+              },
+              "source": {
+                "keyed": "two-step"
+              },
+              "of": "groove-two-step",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "groove-two-step-double-time": {
+              "id": "groove-two-step-double-time",
+              "group": "groove",
+              "row": 224,
+              "frames": 32,
+              "loop": {
+                "start": 224,
+                "end": 256
+              },
+              "source": {
+                "keyed": "two-step"
+              },
+              "of": "groove-two-step",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "groove-bob-clap-half-time": {
+              "id": "groove-bob-clap-half-time",
+              "group": "groove",
+              "row": 256,
+              "frames": 32,
+              "loop": {
+                "start": 256,
+                "end": 288
+              },
+              "source": {
+                "keyed": "bob-clap"
+              },
+              "of": "groove-bob-clap",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "groove-bob-clap-double-time": {
+              "id": "groove-bob-clap-double-time",
+              "group": "groove",
+              "row": 256,
+              "frames": 32,
+              "loop": {
+                "start": 256,
+                "end": 288
+              },
+              "source": {
+                "keyed": "bob-clap"
+              },
+              "of": "groove-bob-clap",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "dance-111-half-time": {
+              "id": "dance-111-half-time",
+              "group": "dance",
+              "row": 288,
+              "frames": 64,
+              "loop": {
+                "start": 288,
+                "end": 352
+              },
+              "source": {
+                "mocap": "CMU 111_05",
+                "description": "Dance",
+                "seconds": [
+                  1.55,
+                  5.358
+                ],
+                "seamCost": 0.0526,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-111",
+              "beats": 16,
+              "bpm": 252.08,
+              "timing": "half-time"
+            },
+            "dance-111-double-time": {
+              "id": "dance-111-double-time",
+              "group": "dance",
+              "row": 288,
+              "frames": 64,
+              "loop": {
+                "start": 288,
+                "end": 352
+              },
+              "source": {
+                "mocap": "CMU 111_05",
+                "description": "Dance",
+                "seconds": [
+                  1.55,
+                  5.358
+                ],
+                "seamCost": 0.0526,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-111",
+              "beats": 4,
+              "bpm": 63.02,
+              "timing": "double-time"
+            },
+            "dance-113-half-time": {
+              "id": "dance-113-half-time",
+              "group": "dance",
+              "row": 352,
+              "frames": 64,
+              "loop": {
+                "start": 352,
+                "end": 416
+              },
+              "source": {
+                "mocap": "CMU 113_04",
+                "description": "Dance",
+                "seconds": [
+                  2.033,
+                  5.5
+                ],
+                "seamCost": 0.062,
+                "tempoFrom": "the bounce of the hips"
+              },
+              "of": "dance-113",
+              "beats": 16,
+              "bpm": 276.92,
+              "timing": "half-time"
+            },
+            "dance-113-double-time": {
+              "id": "dance-113-double-time",
+              "group": "dance",
+              "row": 352,
+              "frames": 64,
+              "loop": {
+                "start": 352,
+                "end": 416
+              },
+              "source": {
+                "mocap": "CMU 113_04",
+                "description": "Dance",
+                "seconds": [
+                  2.033,
+                  5.5
+                ],
+                "seamCost": 0.062,
+                "tempoFrom": "the bounce of the hips"
+              },
+              "of": "dance-113",
+              "beats": 4,
+              "bpm": 69.23,
+              "timing": "double-time"
+            },
+            "dance-twist-half-time": {
+              "id": "dance-twist-half-time",
+              "group": "dance",
+              "row": 416,
+              "frames": 64,
+              "loop": {
+                "start": 416,
+                "end": 480
+              },
+              "source": {
+                "mocap": "CMU 141_12",
+                "description": "Dance, Twist",
+                "seconds": [
+                  0.383,
+                  4.592
+                ],
+                "seamCost": 0.0474,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-twist",
+              "beats": 16,
+              "bpm": 228.12,
+              "timing": "half-time"
+            },
+            "dance-twist-double-time": {
+              "id": "dance-twist-double-time",
+              "group": "dance",
+              "row": 416,
+              "frames": 64,
+              "loop": {
+                "start": 416,
+                "end": 480
+              },
+              "source": {
+                "mocap": "CMU 141_12",
+                "description": "Dance, Twist",
+                "seconds": [
+                  0.383,
+                  4.592
+                ],
+                "seamCost": 0.0474,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-twist",
+              "beats": 4,
+              "bpm": 57.03,
+              "timing": "double-time"
+            },
+            "dance-mickey-half-time": {
+              "id": "dance-mickey-half-time",
+              "group": "dance",
+              "row": 480,
+              "frames": 64,
+              "loop": {
+                "start": 480,
+                "end": 544
+              },
+              "source": {
+                "mocap": "CMU 120_05",
+                "description": "Mickey Dance",
+                "seconds": [
+                  4.433,
+                  8.875
+                ],
+                "seamCost": 0.0261,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-mickey",
+              "beats": 16,
+              "bpm": 216.14,
+              "timing": "half-time"
+            },
+            "dance-mickey-double-time": {
+              "id": "dance-mickey-double-time",
+              "group": "dance",
+              "row": 480,
+              "frames": 64,
+              "loop": {
+                "start": 480,
+                "end": 544
+              },
+              "source": {
+                "mocap": "CMU 120_05",
+                "description": "Mickey Dance",
+                "seconds": [
+                  4.433,
+                  8.875
+                ],
+                "seamCost": 0.0261,
+                "tempoFrom": "the best seam"
+              },
+              "of": "dance-mickey",
+              "beats": 4,
+              "bpm": 54.03,
+              "timing": "double-time"
+            },
+            "jump-hands-up-half-time": {
+              "id": "jump-hands-up-half-time",
+              "group": "jump",
+              "row": 544,
+              "frames": 32,
+              "loop": {
+                "start": 544,
+                "end": 576
+              },
+              "source": {
+                "keyed": "jump-hands-up"
+              },
+              "of": "jump-hands-up",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "jump-hands-up-double-time": {
+              "id": "jump-hands-up-double-time",
+              "group": "jump",
+              "row": 544,
+              "frames": 32,
+              "loop": {
+                "start": 544,
+                "end": 576
+              },
+              "source": {
+                "keyed": "jump-hands-up"
+              },
+              "of": "jump-hands-up",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "jump-fist-pump-half-time": {
+              "id": "jump-fist-pump-half-time",
+              "group": "jump",
+              "row": 576,
+              "frames": 32,
+              "loop": {
+                "start": 576,
+                "end": 608
+              },
+              "source": {
+                "keyed": "fist-pump"
+              },
+              "of": "jump-fist-pump",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "jump-fist-pump-double-time": {
+              "id": "jump-fist-pump-double-time",
+              "group": "jump",
+              "row": 576,
+              "frames": 32,
+              "loop": {
+                "start": 576,
+                "end": 608
+              },
+              "source": {
+                "keyed": "fist-pump"
+              },
+              "of": "jump-fist-pump",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "jump-pogo-half-time": {
+              "id": "jump-pogo-half-time",
+              "group": "jump",
+              "row": 608,
+              "frames": 32,
+              "loop": {
+                "start": 608,
+                "end": 640
+              },
+              "source": {
+                "keyed": "pogo"
+              },
+              "of": "jump-pogo",
+              "beats": 8,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "jump-pogo-double-time": {
+              "id": "jump-pogo-double-time",
+              "group": "jump",
+              "row": 608,
+              "frames": 32,
+              "loop": {
+                "start": 608,
+                "end": 640
+              },
+              "source": {
+                "keyed": "pogo"
+              },
+              "of": "jump-pogo",
+              "beats": 2,
+              "bpm": 60,
+              "timing": "double-time"
+            }
+          },
+          "download": {
+            "gzipBytes": {
+              "bodies": 1531217,
+              "animations": 316639,
+              "total": 1847856
+            },
+            "budget": 3000000
+          },
+          "sources": [
+            {
+              "name": "CMU Graphics Lab Motion Capture Database (Bruce Hahne's BVH conversion)",
+              "licence": "CMU-mocap",
+              "terms": "\"This data is free for use in research and commercial projects worldwide.\" (mocap.cs.cmu.edu). Bruce Hahne places no further restrictions on the BVH conversion.",
+              "url": "https://github.com/una-dinosauria/cmu-mocap/tree/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4",
+              "clips": [
+                {
+                  "clip": "07_01",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/007/07_01.bvh"
+                },
+                {
+                  "clip": "111_05",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/111/111_05.bvh"
+                },
+                {
+                  "clip": "113_04",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/113/113_04.bvh"
+                },
+                {
+                  "clip": "120_05",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/120/120_05.bvh"
+                },
+                {
+                  "clip": "137_28",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/137/137_28.bvh"
+                },
+                {
+                  "clip": "140_06",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/140/140_06.bvh"
+                },
+                {
+                  "clip": "140_07",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/140/140_07.bvh"
+                },
+                {
+                  "clip": "141_12",
+                  "url": "https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/141/141_12.bvh"
+                }
+              ]
+            },
+            {
+              "name": "Keyed by hand in blender/crowd_motion.py",
+              "licence": "MIT",
+              "clips": [
+                "groove-nod",
+                "groove-two-step",
+                "groove-bob-clap",
+                "jump-hands-up",
+                "jump-fist-pump",
+                "jump-pogo",
+                "boo",
+                "turn-away",
+                "look-aside",
+                "murmur",
+                "cheer",
+                "phone",
+                "lighter",
+                "crowd-surf",
+                "shout",
+                "stand-side"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

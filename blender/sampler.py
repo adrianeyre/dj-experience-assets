@@ -122,9 +122,11 @@ def main():
         manifest = json.load(handle)
     if manifest['kind'] != 'sampler':
         raise SystemExit(f'{manifest["id"]} is not a Sampler Model')
-    unnamed = [control['id'] for control in manifest['controls'] if not NODE_NAME.match(control['mesh'].get('node', ''))]
+    # A control with no mesh.node (the Touch Strip and effects, app #182-#185) is drawn by the app from its primitive.
+    manifest = {**manifest, 'controls': [control for control in manifest['controls'] if 'node' in control['mesh']]}
+    unnamed = [control['id'] for control in manifest['controls'] if not NODE_NAME.match(control['mesh']['node'])]
     if unnamed:
-        raise SystemExit(f'{manifest["id"]}: every control needs a mesh.node of lower-case letters, digits and dashes: {", ".join(unnamed)}')
+        raise SystemExit(f'{manifest["id"]}: every mesh.node must be lower-case letters, digits and dashes: {", ".join(unnamed)}')
     kit.reset_scene()
     mats = deck.Materials(options.route, options.textures)
     body_obj, controls = deck.build(manifest, mats)
