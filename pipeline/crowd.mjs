@@ -21,6 +21,9 @@ export const GROUPS = { adult: 12, child: 2, older: 2 };
 /** The reactions and Crowd Behaviour clips the app's issue #157 asks for. */
 export const REACTIONS = ['boo', 'turn-away', 'look-aside', 'murmur', 'cheer', 'phone', 'lighter', 'crowd-surf', 'walk', 'shout', 'stand-side'];
 
+/** The Dance Styles (the app's issue #164), and the Energy Groups each has its own loops in. */
+export const STYLES = ['skank', 'footwork', 'stomp', 'conga'];
+export const STYLE_GROUPS = ['groove', 'dance', 'jump'];
 /** The Music Moment clips the app's issue #211 asks for (ADR-0060), each with half-time and double-time versions. */
 export const MOMENTS = ['moment-hands-up', 'moment-clap', 'moment-crouch', 'moment-sway', 'moment-sway-phone', 'moment-sway-lighter'];
 
@@ -179,6 +182,25 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
     for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Energy Group ${group} lacks ${timing} versions`);
   }
   for (const reaction of REACTIONS) if (!clips[reaction]) problems.push(`${where}: no ${reaction} clip`);
+  // Dance Styles (from version 8, the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
+  if (animations.styles) {
+    for (const style of STYLES) {
+      const groups = animations.styles[style] ?? {};
+      for (const group of STYLE_GROUPS) {
+        const timings = groups[group] ?? {};
+        const loops = timings.normal ?? [];
+        if (loops.length < (group === 'jump' ? 2 : 1)) problems.push(`${where}: Dance Style ${style} has ${loops.length} ${group} loops`);
+        for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Dance Style ${style} lacks ${timing} versions of its ${group} loops`);
+        for (const id of Object.values(timings).flat()) if (clips[id]?.style !== style || clips[id]?.group !== group) problems.push(`${where}: Dance Style ${style}'s ${group} lists ${id}, which isn't one of its ${group} clips`);
+      }
+      if (!(groups.jump?.normal ?? []).some((id) => /hands-up/.test(id))) problems.push(`${where}: Dance Style ${style} has no hands-up jump`);
+    }
+    for (const clip of Object.values(clips)) {
+      if (!clip.style) continue;
+      if (!STYLES.includes(clip.style)) problems.push(`${where}: clip ${clip.id} has the unknown Dance Style ${clip.style}`);
+      if (Object.values(animations.groups[clip.group] ?? {}).flat().includes(clip.id)) problems.push(`${where}: clip ${clip.id} is a ${clip.style} loop, but is listed with the general ${clip.group} loops`);
+    }
+  }
   // The Music Moments (from asset version 7): present with both timings, feet planted, hands clear of the head.
   const moments = Object.values(clips).filter((clip) => clip.group === 'moment' && !clip.of);
   if (moments.length > 0) {

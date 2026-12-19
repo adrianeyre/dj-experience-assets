@@ -945,6 +945,260 @@ def keyed(name, beats):
         p.aim('forearm', (-0.6, -0.75, 0.22), 'r')
         return p
 
+
+    # ---------------------------------------------- Dance Styles (app issue #164).
+    # Each style has its own loops in the nodding, dancing and jumping Energy
+    # Groups, played in place of the general club loops while a Track of a
+    # Genre that has a style leads. Every jumping set has a hands-up loop.
+    def arms(p, side, upper, fore):
+        p.aim('upper-arm', upper, side)
+        p.aim('forearm', fore, side)
+
+    def conga_hands(p):
+        """Both hands forward at shoulder height, as on the shoulders of the person in front."""
+        arms(p, 'both', (0.12, -1.0, -0.22), (0.0, -1.0, 0.02))
+        p.rot('hand', x=25, side='both')
+
+    # Drum and bass: the skank.
+    def skank_nod(t):
+        p = Pose()
+        down = bump(t, 1, 0.0, 0.4)
+        roll = wave(t, beats, beats / 2)  # a shoulder forward each beat, left then right
+        p.root = np.array([0.0, 0.0, -0.03 * down - 0.02])
+        p.tilt = np.array([8.0 + 3 * down, 0.0, 0.0])
+        p.rot('neck', x=8 * down)
+        p.rot('head', x=14 * down - 4)
+        p.rot('chest', z=10 * roll, y=3 * roll)
+        p.step('l', z=0.035 * bump(t, 2, 0.5, 0.3))
+        p.step('r', z=0.035 * bump(t, 2, 1.5, 0.3))
+        arms(p, 'l', (0.3, -0.3 - 0.2 * roll, -0.85), (0.05, -0.95, 0.15))
+        arms(p, 'r', (0.3, -0.3 + 0.2 * roll, -0.85), (0.05, -0.95, 0.15))
+        return p
+
+    def skank(t):
+        p = Pose()
+        # A knee up on every beat, left then right, kicking the foot a little out; the body bounces twice a beat.
+        lk = bump(t, 2, 0.0, 0.32)
+        rk = bump(t, 2, 1.0, 0.32)
+        bounce = bump(t, 0.5, 0.25, 0.3)
+        p.root = np.array([0.035 * (rk - lk), 0.0, -0.05 + 0.02 * bounce])
+        p.tilt = np.array([16.0, 4 * (lk - rk), 8 * (lk - rk)])
+        p.step('l', x=0.05 * lk, y=-0.1 * lk, z=0.2 * lk)
+        p.step('r', x=-0.05 * rk, y=-0.1 * rk, z=0.2 * rk)
+        p.rot('head', x=10 * bump(t, 1, 0.0, 0.4) - 10)
+        # The arms pump against the knees, elbows bent.
+        arms(p, 'l', (0.35, -0.2 + 0.55 * (rk - lk), -0.8), (0.1, -1.0, 0.3))
+        arms(p, 'r', (0.35, -0.2 + 0.55 * (lk - rk), -0.8), (0.1, -1.0, 0.3))
+        return p
+
+
+    def gun_fingers(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        p.root = np.array([0.0, 0.0, 0.1 * air - 0.07 * crouch])
+        p.step('l', z=0.1 * air)
+        p.step('r', z=0.1 * air)
+        p.tilt = np.array([6.0, 0.0, 0.0])
+        # Gun fingers to the sky in the right hand, fired on every beat.
+        fire = bump(t, 1, 0.0, 0.25)
+        arms(p, 'r', (0.3, -0.25, 0.9), (0.15, -0.3 - 0.35 * fire, 1.0))
+        p.rot('hand', x=-30, side='r')
+        arms(p, 'l', (0.25, -0.2, -0.9), (0.1, -0.8, -0.25))
+        p.rot('head', x=-6 + 10 * crouch)
+        return p
+
+    def skank_hands_up(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        p.root = np.array([0.0, 0.0, 0.11 * air - 0.07 * crouch])
+        p.step('l', z=0.11 * air)
+        p.step('r', z=0.11 * air)
+        fire = bump(t, 1, 0.0, 0.25)
+        arms(p, 'both', (0.35, -0.2, 0.9), (0.2, -0.25 - 0.3 * fire, 1.0))
+        p.rot('hand', x=-30, side='both')
+        p.rot('head', x=-12 + 8 * crouch)
+        return p
+
+    # House: footwork.
+    def jack(t):
+        p = Pose()
+        # The house jack: the chest thrusts forward on the beat and rolls back between, the head against it.
+        pulse = bump(t, 1, 0.0, 0.45)
+        back = bump(t, 1, 0.5, 0.4)
+        p.root = np.array([0.0, -0.03 * pulse + 0.02 * back, -0.04 * pulse - 0.01])
+        p.tilt = np.array([6 * pulse - 4 * back, 0.0, 0.0])
+        p.rot('chest', x=8 * pulse - 6 * back)
+        p.rot('head', x=-8 * pulse + 8 * back)
+        p.step('l', z=0.03 * bump(t, 2, 0.5, 0.25))
+        p.step('r', z=0.03 * bump(t, 2, 1.5, 0.25))
+        arms(p, 'both', (0.25, -0.3, -0.9), (0.05, -0.9, -0.1 + 0.25 * pulse))
+        return p
+
+
+    def heel_toe(t):
+        p = Pose()
+        # One foot taps its heel forward and its toe back each beat, the left for two beats then the right.
+        left = 0.5 + 0.5 * wave(t, beats, 1, 0.25)
+        tap = math.sin(2 * math.pi * t)
+        lift = 0.035 * abs(tap)
+        p.step('l', y=-0.13 * tap * left, z=lift * left)
+        p.step('r', y=-0.13 * tap * (1 - left), z=lift * (1 - left))
+        p.root = np.array([0.04 * (1 - 2 * left), 0.0, -0.04 - 0.012 * abs(tap)])
+        p.turn = 14 * tap * (2 * left - 1)
+        p.rot('chest', z=-8 * tap * (2 * left - 1))
+        arms(p, 'both', (0.35, -0.4, -0.8), (-0.2, -0.9, 0.35))
+        p.rot('head', x=8 * bump(t, 1, 0.0, 0.4))
+        return p
+
+    def skip(t):
+        p = Pose()
+        # A hop on each beat, the free foot kicking forward, left then right.
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        lk = bump(t, 2, 0.5, 0.4)
+        rk = bump(t, 2, 1.5, 0.4)
+        p.root = np.array([0.0, 0.0, 0.1 * air - 0.06 * crouch])
+        p.step('l', y=-0.18 * lk, z=0.1 * air + 0.12 * lk)
+        p.step('r', y=-0.18 * rk, z=0.1 * air + 0.12 * rk)
+        arms(p, 'l', (0.25, -0.5 * rk + 0.3 * lk, -0.85), (0.05, -0.9, 0.1))
+        arms(p, 'r', (0.25, -0.5 * lk + 0.3 * rk, -0.85), (0.05, -0.9, 0.1))
+        p.rot('head', x=6 * crouch - 4)
+        return p
+
+    def house_hands_up(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        sway = wave(t, beats, beats / 2)
+        p.root = np.array([0.0, 0.0, 0.09 * air - 0.06 * crouch])
+        p.step('l', z=0.09 * air)
+        p.step('r', z=0.09 * air)
+        p.tilt = np.array([0.0, 5 * sway, 0.0])
+        arms(p, 'both', (0.4, -0.15, 0.9), (0.25 + 0.25 * sway, -0.15, 1.0))
+        p.rot('hand', x=-20, side='both')
+        p.rot('head', x=-12 + 8 * crouch, z=6 * sway)
+        return p
+
+    # Techno: stomping.
+    def stomp_nod(t):
+        p = Pose()
+        down = bump(t, 1, 0.0, 0.4)
+        p.root = np.array([0.03 * wave(t, beats, beats / 2), 0.0, -0.05 * down - 0.03])
+        p.tilt = np.array([12 + 4 * down, 0.0, 0.0])
+        p.rot('neck', x=12 * down)
+        p.rot('head', x=14 * down)
+        p.step('l', z=0.04 * bump(t, 2, 1.5, 0.3))
+        p.step('r', z=0.04 * bump(t, 2, 0.5, 0.3))
+        arms(p, 'both', (0.25, -0.3, -0.9), (0.05, -0.9, 0.2 - 0.4 * down))
+        return p
+
+    def stomp(t):
+        p = Pose()
+        # A foot raised high and stamped down on the beat, left then right; fists punch down as it lands.
+        lk = bump(t, 2, 1.6, 0.3)
+        rk = bump(t, 2, 0.6, 0.3)
+        land = bump(t, 1, 0.0, 0.2)
+        p.root = np.array([0.04 * (rk - lk), 0.0, -0.07 - 0.04 * land])
+        p.tilt = np.array([18.0, 0.0, 0.0])
+        p.step('l', y=-0.04 * lk, z=0.2 * lk)
+        p.step('r', y=-0.04 * rk, z=0.2 * rk)
+        p.rot('head', x=12 * land + 6)
+        arms(p, 'both', (0.3, -0.35, -0.85), (0.05, -0.95, 0.3 - 0.5 * land))
+        return p
+
+
+    def stomp_jump(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        p.root = np.array([0.0, 0.0, 0.09 * air - 0.09 * crouch])
+        p.step('l', z=0.09 * air)
+        p.step('r', z=0.09 * air)
+        p.tilt = np.array([12 - 8 * air, 0.0, 0.0])
+        arms(p, 'r', (0.25, -0.35, 0.85 - 0.35 * crouch), (0.0, -0.2, 1.0))
+        p.rot('hand', x=-40, side='r')
+        arms(p, 'l', (0.3, -0.3, -0.85), (0.05, -0.9, 0.3 - 0.4 * crouch))
+        p.rot('head', x=14 * crouch - 2)
+        return p
+
+    def stomp_hands_up(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        p.root = np.array([0.0, 0.0, 0.1 * air - 0.09 * crouch])
+        p.step('l', z=0.1 * air)
+        p.step('r', z=0.1 * air)
+        p.tilt = np.array([10 - 8 * air, 0.0, 0.0])
+        pump = bump(t, 1, 0.5, 0.35)
+        arms(p, 'both', (0.3, -0.2, 0.9), (0.1 + 0.1 * pump, -0.2, 1.0))
+        p.rot('hand', x=-40, side='both')
+        p.rot('head', x=16 * crouch - 6)
+        return p
+
+    # Disco, as at a wedding: the conga.
+    def step_touch(t):
+        p = Pose()
+        side = wave(t, beats, 1)
+        down = bump(t, 1, 0.0, 0.45)
+        lift = 0.03 * max(0.0, math.sin(4 * math.pi * t / beats))
+        p.root = np.array([0.08 * side, 0.0, -0.03 * down - 0.015])
+        p.tilt = np.array([0.0, -4 * side, 6 * side])
+        p.step('l', x=0.12 * max(side, 0) - 0.03, z=lift if side < 0 else 0.0)
+        p.step('r', x=0.12 * min(side, 0) + 0.03, z=lift if side > 0 else 0.0)
+        # Finger snaps at the shoulders on every other beat.
+        snap = bump(t, 2, 1.0, 0.3)
+        arms(p, 'both', (0.4, -0.45, -0.7 + 0.25 * snap), (0.1, -0.7, 0.7))
+        p.rot('head', x=5 * down, z=-6 * side)
+        return p
+
+    def conga(t):
+        p = Pose()
+        # One, two, three, kick: steps on beats 0-2 and a kick out to the right on 3, then 4-6 and a kick to the left on 7.
+        small = lambda at: bump(t, beats, at, 0.06)
+        lift_l = small(0.0) + small(2.0) + small(5.0)
+        lift_r = small(1.0) + small(4.0) + small(6.0)
+        kick_l = bump(t, beats, 7.0, 0.07)
+        kick_r = bump(t, beats, 3.0, 0.07)
+        p.step('l', x=0.22 * kick_l, y=-0.05 * kick_l, z=0.05 * lift_l + 0.16 * kick_l)
+        p.step('r', x=-0.22 * kick_r, y=-0.05 * kick_r, z=0.05 * lift_r + 0.16 * kick_r)
+        hips = wave(t, beats, beats / 2)
+        p.root = np.array([0.03 * hips + 0.03 * (kick_r - kick_l), 0.0, -0.03 * bump(t, 1, 0.0, 0.4) - 0.02 + 0.02 * (kick_l + kick_r)])
+        p.tilt = np.array([4.0, -5 * hips, 0.0])
+        conga_hands(p)
+        p.rot('head', x=4, z=8 * (kick_r - kick_l))
+        return p
+
+
+    def conga_kick(t):
+        p = Pose()
+        air = bump(t, 1, 0.5, 0.3)
+        crouch = bump(t, 1, 0.0, 0.3)
+        lk = bump(t, 2, 0.5, 0.35)
+        rk = bump(t, 2, 1.5, 0.35)
+        p.root = np.array([0.0, 0.0, 0.08 * air - 0.05 * crouch])
+        p.step('l', x=0.2 * lk, z=0.08 * air + 0.1 * lk)
+        p.step('r', x=-0.2 * rk, z=0.08 * air + 0.1 * rk)
+        p.tilt = np.array([4.0, 6 * (rk - lk), 0.0])
+        conga_hands(p)
+        p.rot('head', x=-4 + 6 * crouch)
+        return p
+
+    def wedding_hands_up(t):
+        p = Pose()
+        # Hands up and waving side to side, bouncing on every beat.
+        down = bump(t, 1, 0.0, 0.4)
+        sway = wave(t, beats, beats / 2)
+        p.root = np.array([0.04 * sway, 0.0, -0.05 * down])
+        p.tilt = np.array([0.0, -6 * sway, 0.0])
+        p.step('l', z=0.04 * bump(t, 2, 1.0, 0.3))
+        p.step('r', z=0.04 * bump(t, 2, 0.0, 0.3))
+        arms(p, 'both', (0.35 + 0.25 * sway, -0.15, 0.9), (0.3 + 0.4 * sway, -0.15, 1.0))
+        p.rot('hand', x=-20, side='both')
+        p.rot('head', x=-12, z=8 * sway)
+        return p
+
     moments = {name: (lambda f: lambda t: f(t, beats))(f) for name, f in MOMENT_KEYS.items()}
     return {
         **moments,
@@ -953,6 +1207,10 @@ def keyed(name, beats):
         'boo': boo, 'turn-away': turn_away, 'look-aside': look_aside, 'murmur': murmur,
         'cheer': cheer, 'phone': phone, 'lighter': lighter, 'crowd-surf': crowd_surf,
         'shout': shout, 'stand-side': stand_side,
+        'skank-nod': skank_nod, 'skank': skank, 'gun-fingers': gun_fingers, 'skank-hands-up': skank_hands_up,
+        'jack': jack, 'heel-toe': heel_toe, 'skip': skip, 'house-hands-up': house_hands_up,
+        'stomp-nod': stomp_nod, 'stomp': stomp, 'stomp-jump': stomp_jump, 'stomp-hands-up': stomp_hands_up,
+        'step-touch': step_touch, 'conga': conga, 'conga-kick': conga_kick, 'wedding-hands-up': wedding_hands_up,
     }[name]
 
 
@@ -1273,10 +1531,37 @@ CLIPS = [
     {'id': 'moment-sway', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway', 'bpm': REFERENCE_BPM},
     {'id': 'moment-sway-phone', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway-phone', 'bpm': REFERENCE_BPM, 'holds': {'prop-hand-r': 'phone'}},
     {'id': 'moment-sway-lighter', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway-lighter', 'bpm': REFERENCE_BPM, 'holds': {'prop-hand-l': 'lighter'}},
+    # Dance Styles (app issue #164): each style's own loops in the nodding,
+    # dancing and jumping Energy Groups, which the app plays in place of the
+    # general club loops while a Track of a Genre with that style leads. Idle
+    # sway is the same in every style. Each style's jumps include hands up.
+    # The drum and bass skank.
+    {'id': 'skank-groove-nod', 'group': 'groove', 'style': 'skank', 'beats': 4, 'keyed': 'skank-nod', 'bpm': REFERENCE_BPM},
+    {'id': 'skank-dance-skank', 'group': 'dance', 'style': 'skank', 'beats': 4, 'keyed': 'skank', 'bpm': REFERENCE_BPM},
+    {'id': 'skank-jump-gun-fingers', 'group': 'jump', 'style': 'skank', 'beats': 4, 'keyed': 'gun-fingers', 'bpm': REFERENCE_BPM},
+    {'id': 'skank-jump-hands-up', 'group': 'jump', 'style': 'skank', 'beats': 4, 'keyed': 'skank-hands-up', 'bpm': REFERENCE_BPM},
+    # House footwork.
+    {'id': 'footwork-groove-jack', 'group': 'groove', 'style': 'footwork', 'beats': 4, 'keyed': 'jack', 'bpm': REFERENCE_BPM},
+    {'id': 'footwork-dance-heel-toe', 'group': 'dance', 'style': 'footwork', 'beats': 4, 'keyed': 'heel-toe', 'bpm': REFERENCE_BPM},
+    {'id': 'footwork-jump-skip', 'group': 'jump', 'style': 'footwork', 'beats': 4, 'keyed': 'skip', 'bpm': REFERENCE_BPM},
+    {'id': 'footwork-jump-hands-up', 'group': 'jump', 'style': 'footwork', 'beats': 4, 'keyed': 'house-hands-up', 'bpm': REFERENCE_BPM},
+    # Techno stomping.
+    {'id': 'stomp-groove-nod', 'group': 'groove', 'style': 'stomp', 'beats': 4, 'keyed': 'stomp-nod', 'bpm': REFERENCE_BPM},
+    {'id': 'stomp-dance-stomp', 'group': 'dance', 'style': 'stomp', 'beats': 4, 'keyed': 'stomp', 'bpm': REFERENCE_BPM},
+    {'id': 'stomp-jump-fist-pump', 'group': 'jump', 'style': 'stomp', 'beats': 4, 'keyed': 'stomp-jump', 'bpm': REFERENCE_BPM},
+    {'id': 'stomp-jump-hands-up', 'group': 'jump', 'style': 'stomp', 'beats': 4, 'keyed': 'stomp-hands-up', 'bpm': REFERENCE_BPM},
+    # The wedding conga, for disco.
+    {'id': 'conga-groove-step-touch', 'group': 'groove', 'style': 'conga', 'beats': 4, 'keyed': 'step-touch', 'bpm': REFERENCE_BPM},
+    {'id': 'conga-dance-conga', 'group': 'dance', 'style': 'conga', 'beats': 8, 'keyed': 'conga', 'bpm': REFERENCE_BPM},
+    {'id': 'conga-jump-kick', 'group': 'jump', 'style': 'conga', 'beats': 4, 'keyed': 'conga-kick', 'bpm': REFERENCE_BPM},
+    {'id': 'conga-jump-hands-up', 'group': 'jump', 'style': 'conga', 'beats': 4, 'keyed': 'wedding-hands-up', 'bpm': REFERENCE_BPM},
 ]
 ENERGY_GROUPS = ('idle', 'groove', 'dance', 'jump')
 # Groups whose loops also have half-time and double-time versions: the Energy Groups and the Music Moments.
 TIMED_GROUPS = ENERGY_GROUPS + ('moment',)
+# The Dance Styles, and the Energy Groups each has its own loops in (idle sway is shared).
+STYLES = ('skank', 'footwork', 'stomp', 'conga')
+STYLE_GROUPS = ('groove', 'dance', 'jump')
 CMU_DESCRIPTIONS = {
     '137_28': 'Normal Wait', '140_06': 'Idle', '140_07': 'Idle', '111_05': 'Dance', '113_04': 'Dance',
     '141_12': 'Dance, Twist', '120_05': 'Mickey Dance', '07_01': 'walk',
@@ -1293,6 +1578,8 @@ def build_clips(rig, sources):
     built = []
     for spec in CLIPS:
         entry = {'id': spec['id'], 'group': spec['group'], 'beats': spec['beats']}
+        if 'style' in spec:
+            entry['style'] = spec['style']
         if 'mocap' in spec:
             mocap = dict(spec['mocap'], beats=spec['beats'])
             bvh = Bvh(bvh_path(sources, mocap['clip']))
@@ -1427,7 +1714,7 @@ def bake(rig, sources):
     for entry in list(catalogue.values()):
         if entry['group'] not in TIMED_GROUPS:
             continue
-        base = {k: entry[k] for k in ('group', 'row', 'frames', 'loop', 'source') if k in entry}
+        base = {k: entry[k] for k in ('group', 'style', 'row', 'frames', 'loop', 'source') if k in entry}
         catalogue[f'{entry["id"]}-half-time'] = {'id': f'{entry["id"]}-half-time', **base, 'of': entry['id'], 'beats': entry['beats'] * 2, 'bpm': round(entry['bpm'] * 2, 2), 'timing': 'half-time'}
         catalogue[f'{entry["id"]}-double-time'] = {'id': f'{entry["id"]}-double-time', **base, 'of': entry['id'], 'beats': entry['beats'] // 2, 'bpm': round(entry['bpm'] / 2, 2), 'timing': 'double-time'}
     texture = np.concatenate(rows)
@@ -1436,10 +1723,12 @@ def bake(rig, sources):
 
 def animations_catalogue(rig, texture, catalogue):
     """What the asset manifest says about the bone animation texture."""
-    groups = {}
+    groups, styles = {}, {}
     for clip in catalogue.values():
         timing = clip.get('timing', 'normal')
-        groups.setdefault(clip['group'], {}).setdefault(timing, []).append(clip['id'])
+        # A Dance Style's loops are listed under their style, not with the general club loops.
+        into = styles.setdefault(clip['style'], {}) if 'style' in clip else groups
+        into.setdefault(clip['group'], {}).setdefault(timing, []).append(clip['id'])
     return {
         'format': {
             'type': 'RGBA16F',
@@ -1450,9 +1739,11 @@ def animations_catalogue(rig, texture, catalogue):
             'framesPerBeat': FRAMES_PER_BEAT,
             'layout': 'Row r is one frame. Texels 3b, 3b+1 and 3b+2 are rows 0-2 of bone b\'s 3x4 matrix M (b in `bones` order, the skin\'s joint order), which moves a point of the bind pose, in metres in glTF space, to where it is posed. Little-endian float16, rows one after another, no header. Every body and level of detail shares it. The GLB\'s positions are quantised: a vertex\'s skinning matrix for bone b is M * R, where R = joint world matrix at rest * inverse bind matrix, which is the same for every bone (the dequantize transform).',
             'timing': 'A clip of `beats` beats authored at `bpm` plays at (Track BPM / bpm) speed, so each beat lands on the Track\'s. Blend between the two frames either side. Half-time and double-time versions share their loop\'s rows.',
+            'styles': 'A clip with a `style` belongs to that Dance Style (app issue #164): it is listed under `styles`, not `groups`, and played in place of its Energy Group\'s general loops while the style is danced. Idle sway has no style versions.',
         },
         'energyGroups': list(ENERGY_GROUPS),
         'groups': groups,
+        'styles': styles,
         'clips': catalogue,
     }
 
@@ -1494,6 +1785,21 @@ def check(animations):
     for reaction in REACTIONS:
         if reaction not in clips:
             problems.append(f'no {reaction} clip')
+    for style in STYLES:
+        groups = animations['styles'].get(style, {})
+        for group in STYLE_GROUPS:
+            timings = groups.get(group, {})
+            loops = timings.get('normal', [])
+            if len(loops) < (2 if group == 'jump' else 1):
+                problems.append(f'Dance Style {style} has {len(loops)} {group} loops')
+            for timing in ('half-time', 'double-time'):
+                if len(timings.get(timing, [])) != len(loops):
+                    problems.append(f'Dance Style {style} lacks {timing} versions of its {group} loops')
+        if not any('hands-up' in clip for clip in groups.get('jump', {}).get('normal', [])):
+            problems.append(f'Dance Style {style} has no hands-up jump')
+        for group in groups:
+            if group not in STYLE_GROUPS:
+                problems.append(f'Dance Style {style} has {group} loops; styles only have {", ".join(STYLE_GROUPS)}')
     for moment in MOMENTS:
         clip = clips.get(moment)
         if clip is None:
