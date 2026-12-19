@@ -3,8 +3,8 @@
   "models": {
     "flagship-digital-deck": {
       "url": "models/flagship-digital-deck.glb",
-      "bytes": 480508,
-      "sha256": "4aafbf48bc38d856ff40e5d2dc6011b6df05a6ec77e2ba8d8c61ce32e3920e5e",
+      "bytes": 480516,
+      "sha256": "1409fede5db5ed3ade9365484f927dd0fa37036115116965668a0d65cdd805c3",
       "triangles": 27432,
       "textures": [
         {
@@ -104,8 +104,8 @@
     },
     "compact-digital-deck": {
       "url": "models/compact-digital-deck.glb",
-      "bytes": 474476,
-      "sha256": "9401f88f0ff7e3623048d1d2dc09aaabdafecde22880151a213eea31a0aa56fb",
+      "bytes": 474452,
+      "sha256": "885fe10eb3e10739af9a88d3f1856977c4f53297859c9c015d73a4d188188151",
       "triangles": 27432,
       "textures": [
         {
@@ -205,8 +205,8 @@
     },
     "step-sampler": {
       "url": "models/step-sampler.glb",
-      "bytes": 414344,
-      "sha256": "fcc2813a7fe92813f585afe29fd8f9f815b5eefd50df9e6abca0dd7b9b6f7976",
+      "bytes": 414328,
+      "sha256": "60870be14fe862b1b7108cdf7e531549b4c11cc8d52b71ebe4af53d5494df69e",
       "triangles": 26712,
       "textures": [
         {
@@ -299,8 +299,8 @@
     },
     "crowd": {
       "url": "models/crowd.glb",
-      "bytes": 1988316,
-      "sha256": "70dc5e82e6c0f6fc9357082328487fb1aff15b9dfdad941450b945dd80fbe505",
+      "bytes": 1988344,
+      "sha256": "8f4f72b06085692fe4037b23d89358b50699e2d3b8b82b38200b786ab52ebb13",
       "triangles": 255932,
       "textures": [
         {
@@ -1142,12 +1142,12 @@
         ],
         "animations": {
           "url": "models/crowd-animations.bin",
-          "bytes": 1202688,
-          "sha256": "494ad3230d4ac12f963275ee9de32b550f3cea98ae38ceeee25fc4a5fef5c007",
+          "bytes": 1046784,
+          "sha256": "3e662a977f2b344fe7a96aaad146f140ed3fcda504e8013b9db24405d118638d",
           "format": {
             "type": "RGBA16F",
             "width": 87,
-            "height": 1728,
+            "height": 1504,
             "texelsPerBone": 3,
             "bones": [
               "hips",
@@ -1182,8 +1182,7 @@
             ],
             "framesPerBeat": 8,
             "layout": "Row r is one frame. Texels 3b, 3b+1 and 3b+2 are rows 0-2 of bone b's 3x4 matrix M (b in `bones` order, the skin's joint order), which moves a point of the bind pose, in metres in glTF space, to where it is posed. Little-endian float16, rows one after another, no header. Every body and level of detail shares it. The GLB's positions are quantised: a vertex's skinning matrix for bone b is M * R, where R = joint world matrix at rest * inverse bind matrix, which is the same for every bone (the dequantize transform).",
-            "timing": "A clip of `beats` beats authored at `bpm` plays at (Track BPM / bpm) speed, so each beat lands on the Track's. Blend between the two frames either side. Half-time and double-time versions share their loop's rows.",
-            "styles": "A clip with a `style` belongs to that Dance Style (app issue #164): it is listed under `styles`, not `groups`, and played in place of its Energy Group's general loops while the style is danced. Idle sway has no style versions."
+            "timing": "A clip of `beats` beats authored at `bpm` plays at (Track BPM / bpm) speed, so each beat lands on the Track's. Blend between the two frames either side. Half-time and double-time versions share their loop's rows."
           },
           "energyGroups": [
             "idle",
@@ -1277,160 +1276,32 @@
                 "shout",
                 "stand-side"
               ]
-            }
-          },
-          "styles": {
-            "skank": {
-              "groove": {
-                "normal": [
-                  "skank-groove-nod"
-                ],
-                "half-time": [
-                  "skank-groove-nod-half-time"
-                ],
-                "double-time": [
-                  "skank-groove-nod-double-time"
-                ]
-              },
-              "dance": {
-                "normal": [
-                  "skank-dance-skank"
-                ],
-                "half-time": [
-                  "skank-dance-skank-half-time"
-                ],
-                "double-time": [
-                  "skank-dance-skank-double-time"
-                ]
-              },
-              "jump": {
-                "normal": [
-                  "skank-jump-gun-fingers",
-                  "skank-jump-hands-up"
-                ],
-                "half-time": [
-                  "skank-jump-gun-fingers-half-time",
-                  "skank-jump-hands-up-half-time"
-                ],
-                "double-time": [
-                  "skank-jump-gun-fingers-double-time",
-                  "skank-jump-hands-up-double-time"
-                ]
-              }
             },
-            "footwork": {
-              "groove": {
-                "normal": [
-                  "footwork-groove-jack"
-                ],
-                "half-time": [
-                  "footwork-groove-jack-half-time"
-                ],
-                "double-time": [
-                  "footwork-groove-jack-double-time"
-                ]
-              },
-              "dance": {
-                "normal": [
-                  "footwork-dance-heel-toe"
-                ],
-                "half-time": [
-                  "footwork-dance-heel-toe-half-time"
-                ],
-                "double-time": [
-                  "footwork-dance-heel-toe-double-time"
-                ]
-              },
-              "jump": {
-                "normal": [
-                  "footwork-jump-skip",
-                  "footwork-jump-hands-up"
-                ],
-                "half-time": [
-                  "footwork-jump-skip-half-time",
-                  "footwork-jump-hands-up-half-time"
-                ],
-                "double-time": [
-                  "footwork-jump-skip-double-time",
-                  "footwork-jump-hands-up-double-time"
-                ]
-              }
-            },
-            "stomp": {
-              "groove": {
-                "normal": [
-                  "stomp-groove-nod"
-                ],
-                "half-time": [
-                  "stomp-groove-nod-half-time"
-                ],
-                "double-time": [
-                  "stomp-groove-nod-double-time"
-                ]
-              },
-              "dance": {
-                "normal": [
-                  "stomp-dance-stomp"
-                ],
-                "half-time": [
-                  "stomp-dance-stomp-half-time"
-                ],
-                "double-time": [
-                  "stomp-dance-stomp-double-time"
-                ]
-              },
-              "jump": {
-                "normal": [
-                  "stomp-jump-fist-pump",
-                  "stomp-jump-hands-up"
-                ],
-                "half-time": [
-                  "stomp-jump-fist-pump-half-time",
-                  "stomp-jump-hands-up-half-time"
-                ],
-                "double-time": [
-                  "stomp-jump-fist-pump-double-time",
-                  "stomp-jump-hands-up-double-time"
-                ]
-              }
-            },
-            "conga": {
-              "groove": {
-                "normal": [
-                  "conga-groove-step-touch"
-                ],
-                "half-time": [
-                  "conga-groove-step-touch-half-time"
-                ],
-                "double-time": [
-                  "conga-groove-step-touch-double-time"
-                ]
-              },
-              "dance": {
-                "normal": [
-                  "conga-dance-conga"
-                ],
-                "half-time": [
-                  "conga-dance-conga-half-time"
-                ],
-                "double-time": [
-                  "conga-dance-conga-double-time"
-                ]
-              },
-              "jump": {
-                "normal": [
-                  "conga-jump-kick",
-                  "conga-jump-hands-up"
-                ],
-                "half-time": [
-                  "conga-jump-kick-half-time",
-                  "conga-jump-hands-up-half-time"
-                ],
-                "double-time": [
-                  "conga-jump-kick-double-time",
-                  "conga-jump-hands-up-double-time"
-                ]
-              }
+            "moment": {
+              "normal": [
+                "moment-hands-up",
+                "moment-clap",
+                "moment-crouch",
+                "moment-sway",
+                "moment-sway-phone",
+                "moment-sway-lighter"
+              ],
+              "half-time": [
+                "moment-hands-up-half-time",
+                "moment-clap-half-time",
+                "moment-crouch-half-time",
+                "moment-sway-half-time",
+                "moment-sway-phone-half-time",
+                "moment-sway-lighter-half-time"
+              ],
+              "double-time": [
+                "moment-hands-up-double-time",
+                "moment-clap-double-time",
+                "moment-crouch-double-time",
+                "moment-sway-double-time",
+                "moment-sway-phone-double-time",
+                "moment-sway-lighter-double-time"
+              ]
             }
           },
           "clips": {
@@ -1929,14 +1800,13 @@
               "stepsBesideSeamMetres": 0.002,
               "largestStepMetres": 0.0025
             },
-            "skank-groove-nod": {
-              "id": "skank-groove-nod",
-              "group": "groove",
+            "moment-hands-up": {
+              "id": "moment-hands-up",
+              "group": "moment",
               "beats": 4,
-              "style": "skank",
               "bpm": 120,
               "source": {
-                "keyed": "skank-nod"
+                "keyed": "moment-hands-up"
               },
               "row": 1184,
               "frames": 32,
@@ -1944,18 +1814,19 @@
                 "start": 1184,
                 "end": 1216
               },
-              "seamMetres": 0.0516,
-              "stepsBesideSeamMetres": 0.0516,
-              "largestStepMetres": 0.0516
+              "seamMetres": 0.0548,
+              "stepsBesideSeamMetres": 0.0585,
+              "largestStepMetres": 0.0605,
+              "footSlideMetres": 0,
+              "handClearance": 2.845
             },
-            "skank-dance-skank": {
-              "id": "skank-dance-skank",
-              "group": "dance",
+            "moment-clap": {
+              "id": "moment-clap",
+              "group": "moment",
               "beats": 4,
-              "style": "skank",
               "bpm": 120,
               "source": {
-                "keyed": "skank"
+                "keyed": "moment-clap"
               },
               "row": 1216,
               "frames": 32,
@@ -1963,275 +1834,97 @@
                 "start": 1216,
                 "end": 1248
               },
-              "seamMetres": 0.076,
-              "stepsBesideSeamMetres": 0.1492,
-              "largestStepMetres": 0.1492
+              "seamMetres": 0.1091,
+              "stepsBesideSeamMetres": 0.1177,
+              "largestStepMetres": 0.1177,
+              "footSlideMetres": 0,
+              "handClearance": 1.846
             },
-            "skank-jump-gun-fingers": {
-              "id": "skank-jump-gun-fingers",
-              "group": "jump",
-              "beats": 4,
-              "style": "skank",
+            "moment-crouch": {
+              "id": "moment-crouch",
+              "group": "moment",
+              "beats": 8,
               "bpm": 120,
               "source": {
-                "keyed": "gun-fingers"
+                "keyed": "moment-crouch"
               },
               "row": 1248,
-              "frames": 32,
-              "loop": {
-                "start": 1248,
-                "end": 1280
-              },
-              "seamMetres": 0.1278,
-              "stepsBesideSeamMetres": 0.1278,
-              "largestStepMetres": 0.1278
-            },
-            "skank-jump-hands-up": {
-              "id": "skank-jump-hands-up",
-              "group": "jump",
-              "beats": 4,
-              "style": "skank",
-              "bpm": 120,
-              "source": {
-                "keyed": "skank-hands-up"
-              },
-              "row": 1280,
-              "frames": 32,
-              "loop": {
-                "start": 1280,
-                "end": 1312
-              },
-              "seamMetres": 0.1186,
-              "stepsBesideSeamMetres": 0.1186,
-              "largestStepMetres": 0.1186
-            },
-            "footwork-groove-jack": {
-              "id": "footwork-groove-jack",
-              "group": "groove",
-              "beats": 4,
-              "style": "footwork",
-              "bpm": 120,
-              "source": {
-                "keyed": "jack"
-              },
-              "row": 1312,
-              "frames": 32,
-              "loop": {
-                "start": 1312,
-                "end": 1344
-              },
-              "seamMetres": 0.0992,
-              "stepsBesideSeamMetres": 0.0992,
-              "largestStepMetres": 0.0992
-            },
-            "footwork-dance-heel-toe": {
-              "id": "footwork-dance-heel-toe",
-              "group": "dance",
-              "beats": 4,
-              "style": "footwork",
-              "bpm": 120,
-              "source": {
-                "keyed": "heel-toe"
-              },
-              "row": 1344,
-              "frames": 32,
-              "loop": {
-                "start": 1344,
-                "end": 1376
-              },
-              "seamMetres": 0.0687,
-              "stepsBesideSeamMetres": 0.0656,
-              "largestStepMetres": 0.0687
-            },
-            "footwork-jump-skip": {
-              "id": "footwork-jump-skip",
-              "group": "jump",
-              "beats": 4,
-              "style": "footwork",
-              "bpm": 120,
-              "source": {
-                "keyed": "skip"
-              },
-              "row": 1376,
-              "frames": 32,
-              "loop": {
-                "start": 1376,
-                "end": 1408
-              },
-              "seamMetres": 0.1092,
-              "stepsBesideSeamMetres": 0.1092,
-              "largestStepMetres": 0.1265
-            },
-            "footwork-jump-hands-up": {
-              "id": "footwork-jump-hands-up",
-              "group": "jump",
-              "beats": 4,
-              "style": "footwork",
-              "bpm": 120,
-              "source": {
-                "keyed": "house-hands-up"
-              },
-              "row": 1408,
-              "frames": 32,
-              "loop": {
-                "start": 1408,
-                "end": 1440
-              },
-              "seamMetres": 0.1268,
-              "stepsBesideSeamMetres": 0.1268,
-              "largestStepMetres": 0.1268
-            },
-            "stomp-groove-nod": {
-              "id": "stomp-groove-nod",
-              "group": "groove",
-              "beats": 4,
-              "style": "stomp",
-              "bpm": 120,
-              "source": {
-                "keyed": "stomp-nod"
-              },
-              "row": 1440,
-              "frames": 32,
-              "loop": {
-                "start": 1440,
-                "end": 1472
-              },
-              "seamMetres": 0.1562,
-              "stepsBesideSeamMetres": 0.1562,
-              "largestStepMetres": 0.1562
-            },
-            "stomp-dance-stomp": {
-              "id": "stomp-dance-stomp",
-              "group": "dance",
-              "beats": 4,
-              "style": "stomp",
-              "bpm": 120,
-              "source": {
-                "keyed": "stomp"
-              },
-              "row": 1472,
-              "frames": 32,
-              "loop": {
-                "start": 1472,
-                "end": 1504
-              },
-              "seamMetres": 0.2101,
-              "stepsBesideSeamMetres": 0.2101,
-              "largestStepMetres": 0.2101
-            },
-            "stomp-jump-fist-pump": {
-              "id": "stomp-jump-fist-pump",
-              "group": "jump",
-              "beats": 4,
-              "style": "stomp",
-              "bpm": 120,
-              "source": {
-                "keyed": "stomp-jump"
-              },
-              "row": 1504,
-              "frames": 32,
-              "loop": {
-                "start": 1504,
-                "end": 1536
-              },
-              "seamMetres": 0.2193,
-              "stepsBesideSeamMetres": 0.2193,
-              "largestStepMetres": 0.2193
-            },
-            "stomp-jump-hands-up": {
-              "id": "stomp-jump-hands-up",
-              "group": "jump",
-              "beats": 4,
-              "style": "stomp",
-              "bpm": 120,
-              "source": {
-                "keyed": "stomp-hands-up"
-              },
-              "row": 1536,
-              "frames": 32,
-              "loop": {
-                "start": 1536,
-                "end": 1568
-              },
-              "seamMetres": 0.1398,
-              "stepsBesideSeamMetres": 0.1398,
-              "largestStepMetres": 0.171
-            },
-            "conga-groove-step-touch": {
-              "id": "conga-groove-step-touch",
-              "group": "groove",
-              "beats": 4,
-              "style": "conga",
-              "bpm": 120,
-              "source": {
-                "keyed": "step-touch"
-              },
-              "row": 1568,
-              "frames": 32,
-              "loop": {
-                "start": 1568,
-                "end": 1600
-              },
-              "seamMetres": 0.0351,
-              "stepsBesideSeamMetres": 0.0351,
-              "largestStepMetres": 0.0351
-            },
-            "conga-dance-conga": {
-              "id": "conga-dance-conga",
-              "group": "dance",
-              "beats": 8,
-              "style": "conga",
-              "bpm": 120,
-              "source": {
-                "keyed": "conga"
-              },
-              "row": 1600,
               "frames": 64,
               "loop": {
-                "start": 1600,
-                "end": 1664
+                "start": 1248,
+                "end": 1312
               },
-              "seamMetres": 0.0498,
-              "stepsBesideSeamMetres": 0.0529,
-              "largestStepMetres": 0.1537
+              "seamMetres": 0.5624,
+              "stepsBesideSeamMetres": 0.7701,
+              "largestStepMetres": 0.7701,
+              "footSlideMetres": 0.0012,
+              "handClearance": 3.201
             },
-            "conga-jump-kick": {
-              "id": "conga-jump-kick",
-              "group": "jump",
-              "beats": 4,
-              "style": "conga",
+            "moment-sway": {
+              "id": "moment-sway",
+              "group": "moment",
+              "beats": 8,
               "bpm": 120,
               "source": {
-                "keyed": "conga-kick"
+                "keyed": "moment-sway"
               },
-              "row": 1664,
-              "frames": 32,
+              "row": 1312,
+              "frames": 64,
               "loop": {
-                "start": 1664,
-                "end": 1696
+                "start": 1312,
+                "end": 1376
               },
-              "seamMetres": 0.101,
-              "stepsBesideSeamMetres": 0.101,
-              "largestStepMetres": 0.1207
+              "seamMetres": 0.0299,
+              "stepsBesideSeamMetres": 0.0308,
+              "largestStepMetres": 0.0337,
+              "footSlideMetres": 0,
+              "handClearance": 3.825
             },
-            "conga-jump-hands-up": {
-              "id": "conga-jump-hands-up",
-              "group": "jump",
-              "beats": 4,
-              "style": "conga",
+            "moment-sway-phone": {
+              "id": "moment-sway-phone",
+              "group": "moment",
+              "beats": 8,
               "bpm": 120,
               "source": {
-                "keyed": "wedding-hands-up"
+                "keyed": "moment-sway-phone"
               },
-              "row": 1696,
-              "frames": 32,
+              "holds": {
+                "prop-hand-r": "phone"
+              },
+              "row": 1376,
+              "frames": 64,
               "loop": {
-                "start": 1696,
-                "end": 1728
+                "start": 1376,
+                "end": 1440
               },
-              "seamMetres": 0.1093,
-              "stepsBesideSeamMetres": 0.1103,
-              "largestStepMetres": 0.1103
+              "seamMetres": 0.026,
+              "stepsBesideSeamMetres": 0.0268,
+              "largestStepMetres": 0.0292,
+              "footSlideMetres": 0,
+              "handClearance": 2.917
+            },
+            "moment-sway-lighter": {
+              "id": "moment-sway-lighter",
+              "group": "moment",
+              "beats": 8,
+              "bpm": 120,
+              "source": {
+                "keyed": "moment-sway-lighter"
+              },
+              "holds": {
+                "prop-hand-l": "lighter"
+              },
+              "row": 1440,
+              "frames": 64,
+              "loop": {
+                "start": 1440,
+                "end": 1504
+              },
+              "seamMetres": 0.0425,
+              "stepsBesideSeamMetres": 0.0471,
+              "largestStepMetres": 0.0506,
+              "footSlideMetres": 0,
+              "handClearance": 2.279
             },
             "idle-wait-half-time": {
               "id": "idle-wait-half-time",
@@ -2773,10 +2466,9 @@
               "bpm": 60,
               "timing": "double-time"
             },
-            "skank-groove-nod-half-time": {
-              "id": "skank-groove-nod-half-time",
-              "group": "groove",
-              "style": "skank",
+            "moment-hands-up-half-time": {
+              "id": "moment-hands-up-half-time",
+              "group": "moment",
               "row": 1184,
               "frames": 32,
               "loop": {
@@ -2784,17 +2476,16 @@
                 "end": 1216
               },
               "source": {
-                "keyed": "skank-nod"
+                "keyed": "moment-hands-up"
               },
-              "of": "skank-groove-nod",
+              "of": "moment-hands-up",
               "beats": 8,
               "bpm": 240,
               "timing": "half-time"
             },
-            "skank-groove-nod-double-time": {
-              "id": "skank-groove-nod-double-time",
-              "group": "groove",
-              "style": "skank",
+            "moment-hands-up-double-time": {
+              "id": "moment-hands-up-double-time",
+              "group": "moment",
               "row": 1184,
               "frames": 32,
               "loop": {
@@ -2802,17 +2493,16 @@
                 "end": 1216
               },
               "source": {
-                "keyed": "skank-nod"
+                "keyed": "moment-hands-up"
               },
-              "of": "skank-groove-nod",
+              "of": "moment-hands-up",
               "beats": 2,
               "bpm": 60,
               "timing": "double-time"
             },
-            "skank-dance-skank-half-time": {
-              "id": "skank-dance-skank-half-time",
-              "group": "dance",
-              "style": "skank",
+            "moment-clap-half-time": {
+              "id": "moment-clap-half-time",
+              "group": "moment",
               "row": 1216,
               "frames": 32,
               "loop": {
@@ -2820,17 +2510,16 @@
                 "end": 1248
               },
               "source": {
-                "keyed": "skank"
+                "keyed": "moment-clap"
               },
-              "of": "skank-dance-skank",
+              "of": "moment-clap",
               "beats": 8,
               "bpm": 240,
               "timing": "half-time"
             },
-            "skank-dance-skank-double-time": {
-              "id": "skank-dance-skank-double-time",
-              "group": "dance",
-              "style": "skank",
+            "moment-clap-double-time": {
+              "id": "moment-clap-double-time",
+              "group": "moment",
               "row": 1216,
               "frames": 32,
               "loop": {
@@ -2838,523 +2527,155 @@
                 "end": 1248
               },
               "source": {
-                "keyed": "skank"
+                "keyed": "moment-clap"
               },
-              "of": "skank-dance-skank",
+              "of": "moment-clap",
               "beats": 2,
               "bpm": 60,
               "timing": "double-time"
             },
-            "skank-jump-gun-fingers-half-time": {
-              "id": "skank-jump-gun-fingers-half-time",
-              "group": "jump",
-              "style": "skank",
+            "moment-crouch-half-time": {
+              "id": "moment-crouch-half-time",
+              "group": "moment",
               "row": 1248,
-              "frames": 32,
-              "loop": {
-                "start": 1248,
-                "end": 1280
-              },
-              "source": {
-                "keyed": "gun-fingers"
-              },
-              "of": "skank-jump-gun-fingers",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "skank-jump-gun-fingers-double-time": {
-              "id": "skank-jump-gun-fingers-double-time",
-              "group": "jump",
-              "style": "skank",
-              "row": 1248,
-              "frames": 32,
-              "loop": {
-                "start": 1248,
-                "end": 1280
-              },
-              "source": {
-                "keyed": "gun-fingers"
-              },
-              "of": "skank-jump-gun-fingers",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "skank-jump-hands-up-half-time": {
-              "id": "skank-jump-hands-up-half-time",
-              "group": "jump",
-              "style": "skank",
-              "row": 1280,
-              "frames": 32,
-              "loop": {
-                "start": 1280,
-                "end": 1312
-              },
-              "source": {
-                "keyed": "skank-hands-up"
-              },
-              "of": "skank-jump-hands-up",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "skank-jump-hands-up-double-time": {
-              "id": "skank-jump-hands-up-double-time",
-              "group": "jump",
-              "style": "skank",
-              "row": 1280,
-              "frames": 32,
-              "loop": {
-                "start": 1280,
-                "end": 1312
-              },
-              "source": {
-                "keyed": "skank-hands-up"
-              },
-              "of": "skank-jump-hands-up",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "footwork-groove-jack-half-time": {
-              "id": "footwork-groove-jack-half-time",
-              "group": "groove",
-              "style": "footwork",
-              "row": 1312,
-              "frames": 32,
-              "loop": {
-                "start": 1312,
-                "end": 1344
-              },
-              "source": {
-                "keyed": "jack"
-              },
-              "of": "footwork-groove-jack",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "footwork-groove-jack-double-time": {
-              "id": "footwork-groove-jack-double-time",
-              "group": "groove",
-              "style": "footwork",
-              "row": 1312,
-              "frames": 32,
-              "loop": {
-                "start": 1312,
-                "end": 1344
-              },
-              "source": {
-                "keyed": "jack"
-              },
-              "of": "footwork-groove-jack",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "footwork-dance-heel-toe-half-time": {
-              "id": "footwork-dance-heel-toe-half-time",
-              "group": "dance",
-              "style": "footwork",
-              "row": 1344,
-              "frames": 32,
-              "loop": {
-                "start": 1344,
-                "end": 1376
-              },
-              "source": {
-                "keyed": "heel-toe"
-              },
-              "of": "footwork-dance-heel-toe",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "footwork-dance-heel-toe-double-time": {
-              "id": "footwork-dance-heel-toe-double-time",
-              "group": "dance",
-              "style": "footwork",
-              "row": 1344,
-              "frames": 32,
-              "loop": {
-                "start": 1344,
-                "end": 1376
-              },
-              "source": {
-                "keyed": "heel-toe"
-              },
-              "of": "footwork-dance-heel-toe",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "footwork-jump-skip-half-time": {
-              "id": "footwork-jump-skip-half-time",
-              "group": "jump",
-              "style": "footwork",
-              "row": 1376,
-              "frames": 32,
-              "loop": {
-                "start": 1376,
-                "end": 1408
-              },
-              "source": {
-                "keyed": "skip"
-              },
-              "of": "footwork-jump-skip",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "footwork-jump-skip-double-time": {
-              "id": "footwork-jump-skip-double-time",
-              "group": "jump",
-              "style": "footwork",
-              "row": 1376,
-              "frames": 32,
-              "loop": {
-                "start": 1376,
-                "end": 1408
-              },
-              "source": {
-                "keyed": "skip"
-              },
-              "of": "footwork-jump-skip",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "footwork-jump-hands-up-half-time": {
-              "id": "footwork-jump-hands-up-half-time",
-              "group": "jump",
-              "style": "footwork",
-              "row": 1408,
-              "frames": 32,
-              "loop": {
-                "start": 1408,
-                "end": 1440
-              },
-              "source": {
-                "keyed": "house-hands-up"
-              },
-              "of": "footwork-jump-hands-up",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "footwork-jump-hands-up-double-time": {
-              "id": "footwork-jump-hands-up-double-time",
-              "group": "jump",
-              "style": "footwork",
-              "row": 1408,
-              "frames": 32,
-              "loop": {
-                "start": 1408,
-                "end": 1440
-              },
-              "source": {
-                "keyed": "house-hands-up"
-              },
-              "of": "footwork-jump-hands-up",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "stomp-groove-nod-half-time": {
-              "id": "stomp-groove-nod-half-time",
-              "group": "groove",
-              "style": "stomp",
-              "row": 1440,
-              "frames": 32,
-              "loop": {
-                "start": 1440,
-                "end": 1472
-              },
-              "source": {
-                "keyed": "stomp-nod"
-              },
-              "of": "stomp-groove-nod",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "stomp-groove-nod-double-time": {
-              "id": "stomp-groove-nod-double-time",
-              "group": "groove",
-              "style": "stomp",
-              "row": 1440,
-              "frames": 32,
-              "loop": {
-                "start": 1440,
-                "end": 1472
-              },
-              "source": {
-                "keyed": "stomp-nod"
-              },
-              "of": "stomp-groove-nod",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "stomp-dance-stomp-half-time": {
-              "id": "stomp-dance-stomp-half-time",
-              "group": "dance",
-              "style": "stomp",
-              "row": 1472,
-              "frames": 32,
-              "loop": {
-                "start": 1472,
-                "end": 1504
-              },
-              "source": {
-                "keyed": "stomp"
-              },
-              "of": "stomp-dance-stomp",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "stomp-dance-stomp-double-time": {
-              "id": "stomp-dance-stomp-double-time",
-              "group": "dance",
-              "style": "stomp",
-              "row": 1472,
-              "frames": 32,
-              "loop": {
-                "start": 1472,
-                "end": 1504
-              },
-              "source": {
-                "keyed": "stomp"
-              },
-              "of": "stomp-dance-stomp",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "stomp-jump-fist-pump-half-time": {
-              "id": "stomp-jump-fist-pump-half-time",
-              "group": "jump",
-              "style": "stomp",
-              "row": 1504,
-              "frames": 32,
-              "loop": {
-                "start": 1504,
-                "end": 1536
-              },
-              "source": {
-                "keyed": "stomp-jump"
-              },
-              "of": "stomp-jump-fist-pump",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "stomp-jump-fist-pump-double-time": {
-              "id": "stomp-jump-fist-pump-double-time",
-              "group": "jump",
-              "style": "stomp",
-              "row": 1504,
-              "frames": 32,
-              "loop": {
-                "start": 1504,
-                "end": 1536
-              },
-              "source": {
-                "keyed": "stomp-jump"
-              },
-              "of": "stomp-jump-fist-pump",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "stomp-jump-hands-up-half-time": {
-              "id": "stomp-jump-hands-up-half-time",
-              "group": "jump",
-              "style": "stomp",
-              "row": 1536,
-              "frames": 32,
-              "loop": {
-                "start": 1536,
-                "end": 1568
-              },
-              "source": {
-                "keyed": "stomp-hands-up"
-              },
-              "of": "stomp-jump-hands-up",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "stomp-jump-hands-up-double-time": {
-              "id": "stomp-jump-hands-up-double-time",
-              "group": "jump",
-              "style": "stomp",
-              "row": 1536,
-              "frames": 32,
-              "loop": {
-                "start": 1536,
-                "end": 1568
-              },
-              "source": {
-                "keyed": "stomp-hands-up"
-              },
-              "of": "stomp-jump-hands-up",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "conga-groove-step-touch-half-time": {
-              "id": "conga-groove-step-touch-half-time",
-              "group": "groove",
-              "style": "conga",
-              "row": 1568,
-              "frames": 32,
-              "loop": {
-                "start": 1568,
-                "end": 1600
-              },
-              "source": {
-                "keyed": "step-touch"
-              },
-              "of": "conga-groove-step-touch",
-              "beats": 8,
-              "bpm": 240,
-              "timing": "half-time"
-            },
-            "conga-groove-step-touch-double-time": {
-              "id": "conga-groove-step-touch-double-time",
-              "group": "groove",
-              "style": "conga",
-              "row": 1568,
-              "frames": 32,
-              "loop": {
-                "start": 1568,
-                "end": 1600
-              },
-              "source": {
-                "keyed": "step-touch"
-              },
-              "of": "conga-groove-step-touch",
-              "beats": 2,
-              "bpm": 60,
-              "timing": "double-time"
-            },
-            "conga-dance-conga-half-time": {
-              "id": "conga-dance-conga-half-time",
-              "group": "dance",
-              "style": "conga",
-              "row": 1600,
               "frames": 64,
               "loop": {
-                "start": 1600,
-                "end": 1664
+                "start": 1248,
+                "end": 1312
               },
               "source": {
-                "keyed": "conga"
+                "keyed": "moment-crouch"
               },
-              "of": "conga-dance-conga",
+              "of": "moment-crouch",
               "beats": 16,
               "bpm": 240,
               "timing": "half-time"
             },
-            "conga-dance-conga-double-time": {
-              "id": "conga-dance-conga-double-time",
-              "group": "dance",
-              "style": "conga",
-              "row": 1600,
+            "moment-crouch-double-time": {
+              "id": "moment-crouch-double-time",
+              "group": "moment",
+              "row": 1248,
               "frames": 64,
               "loop": {
-                "start": 1600,
-                "end": 1664
+                "start": 1248,
+                "end": 1312
               },
               "source": {
-                "keyed": "conga"
+                "keyed": "moment-crouch"
               },
-              "of": "conga-dance-conga",
+              "of": "moment-crouch",
               "beats": 4,
               "bpm": 60,
               "timing": "double-time"
             },
-            "conga-jump-kick-half-time": {
-              "id": "conga-jump-kick-half-time",
-              "group": "jump",
-              "style": "conga",
-              "row": 1664,
-              "frames": 32,
+            "moment-sway-half-time": {
+              "id": "moment-sway-half-time",
+              "group": "moment",
+              "row": 1312,
+              "frames": 64,
               "loop": {
-                "start": 1664,
-                "end": 1696
+                "start": 1312,
+                "end": 1376
               },
               "source": {
-                "keyed": "conga-kick"
+                "keyed": "moment-sway"
               },
-              "of": "conga-jump-kick",
-              "beats": 8,
+              "of": "moment-sway",
+              "beats": 16,
               "bpm": 240,
               "timing": "half-time"
             },
-            "conga-jump-kick-double-time": {
-              "id": "conga-jump-kick-double-time",
-              "group": "jump",
-              "style": "conga",
-              "row": 1664,
-              "frames": 32,
+            "moment-sway-double-time": {
+              "id": "moment-sway-double-time",
+              "group": "moment",
+              "row": 1312,
+              "frames": 64,
               "loop": {
-                "start": 1664,
-                "end": 1696
+                "start": 1312,
+                "end": 1376
               },
               "source": {
-                "keyed": "conga-kick"
+                "keyed": "moment-sway"
               },
-              "of": "conga-jump-kick",
-              "beats": 2,
+              "of": "moment-sway",
+              "beats": 4,
               "bpm": 60,
               "timing": "double-time"
             },
-            "conga-jump-hands-up-half-time": {
-              "id": "conga-jump-hands-up-half-time",
-              "group": "jump",
-              "style": "conga",
-              "row": 1696,
-              "frames": 32,
+            "moment-sway-phone-half-time": {
+              "id": "moment-sway-phone-half-time",
+              "group": "moment",
+              "row": 1376,
+              "frames": 64,
               "loop": {
-                "start": 1696,
-                "end": 1728
+                "start": 1376,
+                "end": 1440
               },
               "source": {
-                "keyed": "wedding-hands-up"
+                "keyed": "moment-sway-phone"
               },
-              "of": "conga-jump-hands-up",
-              "beats": 8,
+              "of": "moment-sway-phone",
+              "beats": 16,
               "bpm": 240,
               "timing": "half-time"
             },
-            "conga-jump-hands-up-double-time": {
-              "id": "conga-jump-hands-up-double-time",
-              "group": "jump",
-              "style": "conga",
-              "row": 1696,
-              "frames": 32,
+            "moment-sway-phone-double-time": {
+              "id": "moment-sway-phone-double-time",
+              "group": "moment",
+              "row": 1376,
+              "frames": 64,
               "loop": {
-                "start": 1696,
-                "end": 1728
+                "start": 1376,
+                "end": 1440
               },
               "source": {
-                "keyed": "wedding-hands-up"
+                "keyed": "moment-sway-phone"
               },
-              "of": "conga-jump-hands-up",
-              "beats": 2,
+              "of": "moment-sway-phone",
+              "beats": 4,
+              "bpm": 60,
+              "timing": "double-time"
+            },
+            "moment-sway-lighter-half-time": {
+              "id": "moment-sway-lighter-half-time",
+              "group": "moment",
+              "row": 1440,
+              "frames": 64,
+              "loop": {
+                "start": 1440,
+                "end": 1504
+              },
+              "source": {
+                "keyed": "moment-sway-lighter"
+              },
+              "of": "moment-sway-lighter",
+              "beats": 16,
+              "bpm": 240,
+              "timing": "half-time"
+            },
+            "moment-sway-lighter-double-time": {
+              "id": "moment-sway-lighter-double-time",
+              "group": "moment",
+              "row": 1440,
+              "frames": 64,
+              "loop": {
+                "start": 1440,
+                "end": 1504
+              },
+              "source": {
+                "keyed": "moment-sway-lighter"
+              },
+              "of": "moment-sway-lighter",
+              "beats": 4,
               "bpm": 60,
               "timing": "double-time"
             }
           },
           "download": {
             "gzipBytes": {
-              "bodies": 1531197,
-              "animations": 352821,
-              "total": 1884018
+              "bodies": 1531217,
+              "animations": 445971,
+              "total": 1977188
             },
             "budget": 3000000
           },
@@ -3419,22 +2740,12 @@
                 "crowd-surf",
                 "shout",
                 "stand-side",
-                "skank-groove-nod",
-                "skank-dance-skank",
-                "skank-jump-gun-fingers",
-                "skank-jump-hands-up",
-                "footwork-groove-jack",
-                "footwork-dance-heel-toe",
-                "footwork-jump-skip",
-                "footwork-jump-hands-up",
-                "stomp-groove-nod",
-                "stomp-dance-stomp",
-                "stomp-jump-fist-pump",
-                "stomp-jump-hands-up",
-                "conga-groove-step-touch",
-                "conga-dance-conga",
-                "conga-jump-kick",
-                "conga-jump-hands-up"
+                "moment-hands-up",
+                "moment-clap",
+                "moment-crouch",
+                "moment-sway",
+                "moment-sway-phone",
+                "moment-sway-lighter"
               ]
             }
           ]

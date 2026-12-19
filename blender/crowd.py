@@ -20,8 +20,9 @@ What it makes:
 The same seed gives the same bytes. `--renders` also renders every body in
 every outfit under one lighting set-up (crowd_render.py). With `--motion`,
 it also bakes the animations (crowd_motion.py, app issue #157) into the bone
-animation texture at `--animations`, and `--motion-renders` renders a
-turntable of every clip (crowd_motion_render.py).
+animation texture at `--animations`, checks the Music Moment clips for
+interpenetration on every body (crowd_motion_check.py, issue #211), and
+`--motion-renders` renders a turntable of every clip (crowd_motion_render.py).
 """
 
 import argparse
@@ -189,11 +190,18 @@ def build(options):
     if options.motion and options.animations:
         started = time.perf_counter()
         rig = cm.Rig(skeleton)
+        body = parts[('body', 'body', 'near')]
+        cm.find_palms(rig, body.reference, body.joints, body.weights)
         texture, clips, _ = cm.bake(rig, options.motion)
         with open(options.animations, 'wb') as out:
             out.write(np.ascontiguousarray(texture).astype('<f2').tobytes())
         stats['animations'] = {**cm.animations_catalogue(rig, texture, clips), 'seconds': round(time.perf_counter() - started, 2)}
         problems += cm.check(stats['animations'])
+        # The Music Moments, on every body and hair style: nothing goes through anything.
+        import crowd_motion_check
+        checked = time.perf_counter()
+        problems += crowd_motion_check.collisions(skeleton.names, texture, clips, people, parts)
+        print(f'animations: Music Moments checked for interpenetration on {len(people)} bodies in {time.perf_counter() - checked:.1f} s')
         print(f'animations: {len([c for c in clips.values() if "timing" not in c])} clips, {texture.shape[0]} rows, baked in {stats["animations"]["seconds"]:.1f} s')
     if options.stats:
         with open(options.stats, 'w') as out:

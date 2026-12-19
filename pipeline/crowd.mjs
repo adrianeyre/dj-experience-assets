@@ -24,6 +24,17 @@ export const REACTIONS = ['boo', 'turn-away', 'look-aside', 'murmur', 'cheer', '
 /** The Dance Styles (the app's issue #164), and the Energy Groups each has its own loops in. */
 export const STYLES = ['skank', 'footwork', 'stomp', 'conga'];
 export const STYLE_GROUPS = ['groove', 'dance', 'jump'];
+/** The Music Moment clips the app's issue #211 asks for (ADR-0060), each with half-time and double-time versions. */
+export const MOMENTS = ['moment-hands-up', 'moment-clap', 'moment-crouch', 'moment-sway', 'moment-sway-phone', 'moment-sway-lighter'];
+
+/** A ball of the foot within this of its rest height is on the floor (a heel, 3 mm), and may move at most MAX_SLIDE a frame (metres). */
+const PLANTED = 0.005;
+const MAX_SLIDE = 0.003;
+
+/** The head and hair's half widths in glTF space (side, up, front-back) about the head mount's head moved 2 cm back, and the margin a palm centre keeps outside them, in metres. */
+const HEAD_REACH = [0.11, 0.165, 0.1];
+const HEAD_CENTRE = [0, 0, -0.02];
+const HAND_MARGIN = 0.035;
 
 /** All bodies and animations together, gzipped (ADR-0054). */
 export const DOWNLOAD_BUDGET = 3_000_000;
@@ -69,8 +80,9 @@ export function animationsCatalogue(stats, file, bytes, glbBytes) {
  * place in the texture, each loop's seam (the bones' heads, recomputed from
  * the float16 data, move no further from the last frame to the first than
  * in the frames either side), the Energy Groups with half-time and
- * double-time versions, every reaction, and the gzipped download within
- * budget. Returns problems.
+ * double-time versions, every reaction, the Music Moments (with both
+ * timings, no planted foot sliding, palms clear of the head and hair), and
+ * the gzipped download within budget. Returns problems.
  */
 export function checkAnimations(where, document, crowd, bytes, glbBytes) {
   const problems = [];
@@ -102,6 +114,46 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
     const at = (frame * width + b * texelsPerBone) * 4;
     return [0, 1, 2].map((k) => data[at + k * 4] * heads[b][0] + data[at + k * 4 + 1] * heads[b][1] + data[at + k * 4 + 2] * heads[b][2] + data[at + k * 4 + 3]);
   };
+  const rotation = (frame, b) => {
+    const at = (frame * width + b * texelsPerBone) * 4;
+    return [0, 1, 2].map((k) => [0, 1, 2].map((j) => data[at + k * 4 + j]));
+  };
+  const index = (name) => bones.indexOf(name);
+  /** The furthest a planted foot (the ball on the floor, or the ankle with the heel down) moves across the floor in a frame, wrapping round the loop. */
+  const footSlide = (clip) => {
+    let worst = 0;
+    for (const side of ['l', 'r']) {
+      for (const [bone, slack] of [[`toes-${side}`, PLANTED], [`foot-${side}`, 0.003]]) {
+        const b = index(bone);
+        const down = (frame) => posed(frame, b)[1] <= heads[b][1] + slack;
+        for (let f = 0; f < clip.frames; f += 1) {
+          const a = clip.row + f;
+          const next = clip.row + ((f + 1) % clip.frames);
+          if (!down(a) || !down(next)) continue;
+          const [p, q] = [posed(a, b), posed(next, b)];
+          worst = Math.max(worst, Math.hypot(q[0] - p[0], q[2] - p[2]));
+        }
+      }
+    }
+    return worst;
+  };
+  /** The least scaled distance of a palm centre (prop-hand bone) from the ellipsoid round the head and hair, in the head's frame: below 1 is inside. */
+  const handClearance = (clip) => {
+    const head = index('head');
+    const centre = heads[index('prop-head')].map((v, i) => v + HEAD_CENTRE[i]);
+    let least = Infinity;
+    for (let f = clip.row; f < clip.row + clip.frames; f += 1) {
+      const r = rotation(f, head);
+      const at = (f * width + head * texelsPerBone) * 4;
+      const posedCentre = [0, 1, 2].map((k) => r[k][0] * centre[0] + r[k][1] * centre[1] + r[k][2] * centre[2] + data[at + k * 4 + 3]);
+      for (const side of ['l', 'r']) {
+        const offset = posed(f, index(`prop-hand-${side}`)).map((v, i) => v - posedCentre[i]);
+        const local = [0, 1, 2].map((j) => r[0][j] * offset[0] + r[1][j] * offset[1] + r[2][j] * offset[2]);
+        least = Math.min(least, Math.hypot(...local.map((v, i) => v / (HEAD_REACH[i] + HAND_MARGIN))));
+      }
+    }
+    return least;
+  };
   const furthest = (a, b) => Math.max(...bones.map((_, bone) => Math.hypot(...posed(a, bone).map((v, i) => v - posed(b, bone)[i]))));
 
   const clips = animations.clips;
@@ -130,7 +182,7 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
     for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Energy Group ${group} lacks ${timing} versions`);
   }
   for (const reaction of REACTIONS) if (!clips[reaction]) problems.push(`${where}: no ${reaction} clip`);
-  // Dance Styles (from version 6, the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
+  // Dance Styles (from version 8, the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
   if (animations.styles) {
     for (const style of STYLES) {
       const groups = animations.styles[style] ?? {};
@@ -147,6 +199,21 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
       if (!clip.style) continue;
       if (!STYLES.includes(clip.style)) problems.push(`${where}: clip ${clip.id} has the unknown Dance Style ${clip.style}`);
       if (Object.values(animations.groups[clip.group] ?? {}).flat().includes(clip.id)) problems.push(`${where}: clip ${clip.id} is a ${clip.style} loop, but is listed with the general ${clip.group} loops`);
+    }
+  }
+  // The Music Moments (from asset version 7): present with both timings, feet planted, hands clear of the head.
+  const moments = Object.values(clips).filter((clip) => clip.group === 'moment' && !clip.of);
+  if (moments.length > 0) {
+    for (const id of MOMENTS) {
+      if (!clips[id]) problems.push(`${where}: no ${id} clip`);
+      for (const timing of ['half-time', 'double-time']) if (clips[id] && clips[`${id}-${timing}`]?.of !== id) problems.push(`${where}: ${id} has no ${timing} version`);
+    }
+    for (const clip of moments) {
+      if (clip.row + clip.frames > height) continue;
+      const slide = footSlide(clip);
+      if (slide > MAX_SLIDE) problems.push(`${where}: clip ${clip.id}: a planted foot slides ${(slide * 1000).toFixed(1)} mm in a frame (at most ${MAX_SLIDE * 1000} mm)`);
+      const clearance = handClearance(clip);
+      if (clearance < 1) problems.push(`${where}: clip ${clip.id}: a hand comes within ${HAND_MARGIN * 1000} mm of the head and hair (clearance ${clearance.toFixed(2)}, at least 1)`);
     }
   }
   const total = gzipSync(glbBytes, { level: 9 }).byteLength + gzipSync(bytes, { level: 9 }).byteLength;
