@@ -14,7 +14,9 @@ clips on the crowd's shared skeleton, baked into one bone animation texture.
   so they face the Booth on average, and what is left of the seam is spread
   over the loop, so the last frame runs on into the first.
 - Clips motion capture lacks (nodding, two-stepping, most reactions) are
-  keyed by hand below, as poses over beats.
+  keyed by hand below, as poses over beats. The Music Moments (app issue
+  #211) are keyed with curves, arm and leg IK on true hinges and aimed
+  hands, and checked for sliding feet and hands in the head.
 - The bake: per frame (8 a beat at the clip's reference tempo), each bone's
   3x4 skinning matrix in glTF space (bind position in, posed position out),
   as three RGBA16F texels. One row a frame, every clip's rows one after the
@@ -411,6 +413,66 @@ def unit(*v):
     return v / np.linalg.norm(v)
 
 
+def curve(t, period, keys):
+    """
+    A smooth loop through keyed values, as an animator's curve: `keys` is
+    [(beat, value), ...] over a loop `period` beats long, in any order (values
+    may be vectors). Between keys it is a monotone cubic (Fritsch-Carlson), so
+    it eases in and out of each high and low without overshooting it, and
+    the loop's last key runs smoothly into its first. A key given as
+    (beat, value, slope) fixes its slope (value a beat), for a push or an
+    impact that hits a key at speed.
+    """
+    keys = sorted(((k[0] % period,) + tuple(k[1:]) for k in keys), key=lambda k: k[0])
+    n = len(keys)
+    times = [k[0] for k in keys]
+    values = [np.asarray(k[1], dtype=float) for k in keys]
+    x = (t - times[0]) % period + times[0]
+    # The keys either side, wrapping round the loop.
+    i = max(k for k in range(n) if times[k] <= x)
+    j = (i + 1) % n
+    t0, t1 = times[i], times[j] + (period if j == 0 else 0.0)
+    h = t1 - t0
+
+    def slope(k):
+        if len(keys[k]) > 2:
+            return np.asarray(keys[k][2], dtype=float)
+        a, b = (k - 1) % n, (k + 1) % n
+        ta = times[a] - (period if a > k else 0.0)
+        tb = times[b] + (period if b < k else 0.0)
+        h0, h1 = times[k] - ta, tb - times[k]
+        d0, d1 = (values[k] - values[a]) / h0, (values[b] - values[k]) / h1
+        w0, w1 = 2 * h1 + h0, h1 + 2 * h0
+        with np.errstate(divide='ignore', invalid='ignore'):
+            m = (w0 + w1) / (w0 / d0 + w1 / d1)
+        return np.where(d0 * d1 > 0, np.nan_to_num(m), 0.0)
+
+    s = (x - t0) / h
+    h00, h10, h01, h11 = 2 * s**3 - 3 * s**2 + 1, s**3 - 2 * s**2 + s, -2 * s**3 + 3 * s**2, s**3 - s**2
+    out = h00 * values[i] + h10 * h * slope(i) + h01 * values[j] + h11 * h * slope(j)
+    return out if out.ndim else float(out)
+
+
+def smooth(x):
+    """Smootherstep from 0 to 1 as x goes 0 to 1 (clamped): eases in and out with no jerk."""
+    x = min(max(x, 0.0), 1.0)
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+
+def frame_map(a0, b0, a1, b1):
+    """The rotation taking direction a0 on to a1 and, about it, b0 on to b1 (b's square to a)."""
+    def frame(a, b):
+        a = a / np.linalg.norm(a)
+        b = b - (b @ a) * a
+        b = b / np.linalg.norm(b)
+        return np.stack([a, b, np.cross(a, b)], axis=1)
+    return frame(a1, b1) @ frame(a0, b0).T
+
+
+def mirror(v):
+    return np.asarray(v, dtype=float) * np.array([-1.0, 1.0, 1.0])
+
+
 class Pose:
     """
     One keyed pose, in the rest pose's axes (X the person's left, -Y towards
@@ -429,6 +491,40 @@ class Pose:
         self.twists = {}
         self.steps = {'l': np.zeros(3), 'r': np.zeros(3)}
         self.feet = True
+        self.reaches = {}
+        self.rolls = None  # with heel rolls, the legs bend on a true knee hinge (the Music Moments)
+
+    def reach(self, side, wrist, pole, fingers=None, palm=None, curl=12.0, share=0.5, frame='chest', thumb=None):
+        """
+        Puts the left wrist (side 'l'), the right (side 'r', mirrored) or both
+        at `wrist`, a point in the rest pose's coordinates, carried with the
+        upper chest (frame 'chest'), with the hips' travel and turn only
+        (frame 'root'), or hung from the shoulder wherever it is, upright
+        (frame 'shoulder'), the elbow bending towards `pole`. With `fingers` and
+        `palm` (directions in the same frame), the hand points its fingers and
+        turns its palm that way, the forearm taking `share` of the roll so the
+        wrist doesn't wring. `curl` bends the fingers towards the palm, in
+        degrees, and `thumb` the thumb (by default 0.4 of `curl`; negative
+        opens it away from the palm).
+        """
+        spec = {'wrist': np.asarray(wrist, dtype=float), 'pole': np.asarray(pole, dtype=float), 'fingers': fingers, 'palm': palm, 'curl': curl, 'share': share, 'frame': frame, 'thumb': curl * 0.4 if thumb is None else thumb}
+        if side in ('l', 'both'):
+            self.reaches['l'] = spec
+        if side in ('r', 'both'):
+            self.reaches['r'] = {**spec, 'wrist': mirror(wrist), 'pole': mirror(pole), 'fingers': None if fingers is None else mirror(fingers), 'palm': None if palm is None else mirror(palm)}
+        return self
+
+    def roll(self, side, degrees, toes=0.0):
+        """
+        Lifts a heel `degrees`, the foot turning about the ball, which stays
+        put (with `step` z, the ball lifts too: the foot pointed in the air).
+        `toes`: how much of the turn the toes keep (0 flat on the floor, 1 in
+        line with the foot).
+        """
+        if self.rolls is None:
+            self.rolls = {'l': (0.0, 0.0), 'r': (0.0, 0.0)}
+        self.rolls[side] = (float(degrees), float(toes))
+        return self
 
     def rot(self, bone, x=0.0, y=0.0, z=0.0, side=None):
         """Turns `bone`, or with a side `<bone>-l`, `<bone>-r` (mirrored) or both."""
@@ -485,7 +581,9 @@ def solve(rig, pose):
             d[b] = d[b] @ pose.rots[name]
         if name in pose.twists:
             d[b] = d[b] @ axis_angle(rig.dirs[b] / rig.lengths[b], math.radians(pose.twists[name]))
-    if pose.feet:
+    if pose.feet and pose.rolls is not None:
+        hinged_legs(rig, pose, d, hips_head, turn)
+    elif pose.feet:
         heads = rig.heads_from(d[None], hips_head[None])[0]
         forward = turn @ np.array([0.0, -1.0, 0.0])
         for s in 'lr':
@@ -508,7 +606,118 @@ def solve(rig, pose):
             d[shin] = between(turn @ rig.dirs[shin], end - knee) @ turn
             d[foot] = turn @ euler(x=min(pose.steps[s][2], 0.2) * 250)  # a raised foot points its toes down a little
             d[rig.index[f'toes-{s}']] = d[foot]
+    if pose.reaches:
+        reach_arms(rig, pose, d, hips_head, turn)
     return d, hips_head
+
+
+def two_bone(start, target, l1, l2, pole):
+    """Two-bone IK: the middle joint and end, the chain bending towards `pole`, and the hinge's axis."""
+    reach = target - start
+    dist = float(np.clip(np.linalg.norm(reach), abs(l1 - l2) + 1e-4, (l1 + l2) * 0.9995))
+    u = reach / np.linalg.norm(reach)
+    p = pole - (pole @ u) * u
+    p /= np.linalg.norm(p)
+    a = math.acos(np.clip((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1))
+    middle = start + l1 * (math.cos(a) * u + math.sin(a) * p)
+    hinge = np.cross(p, u)
+    return middle, start + u * dist, hinge / np.linalg.norm(hinge)
+
+
+def hinged_legs(rig, pose, d, hips_head, turn):
+    """
+    The Music Moments' legs: each ankle reaches its place, with the heel
+    rolled up about the ball of the foot, and the thigh and shin turn on one
+    knee hinge (square to the leg's plane), so the knee bends cleanly however
+    deep the crouch.
+    """
+    heads = rig.heads_from(d[None], hips_head[None])[0]
+    forward = turn @ np.array([0.0, -1.0, 0.0])
+    pivot = rig.heads[0] * np.array([1, 1, 0])
+    for s in 'lr':
+        thigh, shin, foot, toes = (rig.index[f'{n}-{s}'] for n in ('thigh', 'shin', 'foot', 'toes'))
+        degrees, toes_keep = pose.rolls[s]
+        lift = euler(x=degrees)  # toes down
+        ball = rig.heads[toes] + pose.steps[s]
+        ankle = turn @ (ball + lift @ (rig.heads[foot] - rig.heads[toes]) - pivot) + pivot
+        outward = turn @ np.array([0.18 if s == 'l' else -0.18, 0.0, 0.0])
+        pole = forward + outward
+        hip = heads[thigh]
+        knee, end, hinge = two_bone(hip, ankle, rig.lengths[thigh], rig.lengths[shin], pole)
+        # The rest leg's hinge, from the same pole, so a straight leg is the rest pose.
+        rest_pole = np.array([0.0, -1.0, 0.0]) + np.array([0.18 if s == 'l' else -0.18, 0.0, 0.0])
+        _, _, rest_hinge = two_bone(rig.heads[thigh], rig.heads[foot], rig.lengths[thigh], rig.lengths[shin], rest_pole)
+        d[thigh] = frame_map(rig.dirs[thigh], rest_hinge, knee - hip, hinge)
+        d[shin] = frame_map(rig.dirs[shin], rest_hinge, end - knee, hinge)
+        d[foot] = turn @ lift
+        d[toes] = turn @ euler(x=degrees * toes_keep)
+
+
+def find_palms(rig, positions, joints, weights):
+    """
+    Which way each palm faces in the rest pose, from the body mesh: the
+    normal of the flat of the hand (its vertices' least spread), on the side
+    the fingers curl towards. Stored on the rig for palm_normal().
+    """
+    dominant = joints[np.arange(len(positions)), np.argmax(weights, axis=1)]
+    rig.palms = {}
+    for s in 'lr':
+        hand, fingers = rig.index[f'hand-{s}'], rig.index[f'fingers-{s}']
+        points = positions[np.isin(dominant, (hand, fingers))]
+        centred = points - points.mean(axis=0)
+        n = np.linalg.eigh(centred.T @ centred)[1][:, 0]
+        along = rig.dirs[hand] / rig.lengths[hand]
+        curl = rig.dirs[fingers] / rig.lengths[fingers] - along
+        n = n - (n @ along) * along
+        n /= np.linalg.norm(n)
+        rig.palms[s] = n if n @ curl > 0 else -n
+    return rig.palms
+
+
+def palm_normal(rig, side, d_hand=None):
+    """The way the palm faces (unit), at rest or turned by the hand's world rotation (find_palms first)."""
+    n = rig.palms[side]
+    return n if d_hand is None else d_hand @ n
+
+
+def reach_arms(rig, pose, d, hips_head, turn):
+    """Arm IK for the Pose's reaches: the upper arm and forearm on one elbow hinge, then the hand's aim."""
+    heads = rig.heads_from(d[None], hips_head[None])[0]
+    uc = rig.index['upper-chest']
+    for s, r in pose.reaches.items():
+        upper, fore, hand = (rig.index[f'{n}-{s}'] for n in ('upper-arm', 'forearm', 'hand'))
+        if r['frame'] == 'chest':
+            frame, origin, rest_origin = d[uc], heads[uc], rig.heads[uc]
+        elif r['frame'] == 'shoulder':
+            frame, origin, rest_origin = turn, heads[upper], rig.heads[upper]
+        else:
+            pivot = rig.heads[0] * np.array([1, 1, 0])
+            frame, origin, rest_origin = turn, pivot + hips_head - rig.heads[0], pivot
+        target = origin + frame @ (r['wrist'] - rest_origin)
+        shoulder = heads[upper]
+        elbow, wrist, hinge = two_bone(shoulder, target, rig.lengths[upper], rig.lengths[fore], frame @ r['pole'])
+        rest_hinge = np.cross(rig.dirs[upper], rig.dirs[fore])
+        d[upper] = frame_map(rig.dirs[upper], rest_hinge, elbow - shoulder, hinge)
+        d[fore] = frame_map(rig.dirs[fore], rest_hinge, wrist - elbow, hinge)
+        if r['fingers'] is not None:
+            # The hand's aim: fingers and palm. The forearm rolls part of the way.
+            want = frame_map(rig.dirs[hand], palm_normal(rig, s), frame @ np.asarray(r['fingers'], dtype=float), frame @ np.asarray(r['palm'], dtype=float))
+            along = (wrist - elbow) / np.linalg.norm(wrist - elbow)
+            have = d[fore] @ palm_normal(rig, s)
+            goal = want @ palm_normal(rig, s)
+            have, goal = have - (have @ along) * along, goal - (goal @ along) * along
+            angle = math.atan2(np.cross(have, goal) @ along, have @ goal)
+            d[fore] = axis_angle(along, r['share'] * angle) @ d[fore]
+            d[hand] = want
+        else:
+            d[hand] = d[fore] @ pose.rots.get(f'hand-{s}', np.identity(3))
+        # The fingers curl towards the palm, the thumb a little; the prop grip follows the hand.
+        n = palm_normal(rig, s, d[hand])
+        along = d[hand] @ (rig.dirs[hand] / rig.lengths[hand])
+        bend = np.cross(along, n)
+        d[rig.index[f'fingers-{s}']] = axis_angle(bend, math.radians(r['curl'])) @ d[hand]
+        d[rig.index[f'thumb-{s}']] = axis_angle(bend, math.radians(r['thumb'])) @ d[hand]
+        d[rig.index[f'prop-hand-{s}']] = d[hand]
 
 
 def keyed_clip(rig, beats, keys):
@@ -736,13 +945,289 @@ def keyed(name, beats):
         p.aim('forearm', (-0.6, -0.75, 0.22), 'r')
         return p
 
+    moments = {name: (lambda f: lambda t: f(t, beats))(f) for name, f in MOMENT_KEYS.items()}
     return {
+        **moments,
         'nod': nod, 'two-step': two_step, 'bob-clap': bob_clap,
         'jump-hands-up': jump_hands_up, 'fist-pump': fist_pump, 'pogo': pogo,
         'boo': boo, 'turn-away': turn_away, 'look-aside': look_aside, 'murmur': murmur,
         'cheer': cheer, 'phone': phone, 'lighter': lighter, 'crowd-surf': crowd_surf,
         'shout': shout, 'stand-side': stand_side,
     }[name]
+
+
+# ------------------------------------------------------------------ Music Moments.
+# The crowd's reactions to what's in the music (app ADR-0060, issue #211),
+# keyed by hand at REFERENCE_BPM: every pose is built from smooth curves
+# over the beat, arms by IK to keyed wrist targets (the elbows on a true
+# hinge, the hands aimed), legs by IK to planted feet that roll on the
+# ball, so nothing slides; secondary motion (wrists, head, chest) trails
+# the main motion for overlap and follow-through. Beat 0 is the downbeat
+# the app lines the clip up with.
+G_BEATS = 9.81 * (60 / 120) ** 2  # gravity, in metres a beat squared at the reference 120 BPM
+SHOULDER = np.array([0.17, -0.019, 1.32])  # the rest pose's left shoulder
+
+
+def per_beat(t, at=0.0):
+    """Where t is within its beat, from `at`: 0 to 1."""
+    return (t - at) % 1.0
+
+
+def dip(t, at=0.0, width=0.5):
+    """A smooth knee dip once a beat, deepest at `at` (0 to 1, a raised cosine `width` beats wide)."""
+    return bump(t, 1.0, at, width)
+
+
+def lean(degrees, v):
+    """A direction tipped `degrees` about the forward axis (towards the person's left for +)."""
+    return euler(y=degrees) @ np.asarray(v, dtype=float)
+
+
+UPPER_ARM, FOREARM = 0.242, 0.239  # the shared skeleton's arm bones, in metres
+
+
+def swing_arm(p, side, flex, abduct, bend, curl=20.0, fingers=None, palm=None):
+    """
+    An arm keyed by its angles, hung from the shoulder wherever the body
+    puts it: `flex` swings it forward from hanging (90 level in front, 180
+    overhead, negative behind), `abduct` out to the side, `bend` the elbow,
+    in degrees, the left arm's way (side 'both' mirrors it on to the right).
+    """
+    hang = np.array([0.0, 0.0, -1.0])
+    place = euler(x=-flex) @ euler(y=-abduct)
+    upper = place @ hang
+    fore = place @ euler(x=-bend) @ hang
+    wrist = SHOULDER + UPPER_ARM * upper + FOREARM * fore
+    pole = upper - fore if bend > 3 else upper - place @ euler(x=-3) @ hang
+    p.reach(side, wrist, pole, fingers=fingers, palm=palm, curl=curl, frame='shoulder')
+    return p
+
+
+def relaxed_arm(p, side, swing=0.0, sway=0.0, curl=22.0):
+    """
+    A loose arm hanging by the thigh, the elbow soft, swinging forward by
+    `swing` and out by `sway` degrees, the hand hanging on in line with the
+    forearm, its palm to the thigh.
+    """
+    flex, abduct, bend = 7.0 + swing, 11.0 + sway, 20.0 + 0.5 * swing
+    hang = euler(x=-flex) @ euler(y=-abduct) @ euler(x=-bend - 6.0) @ np.array([0.0, 0.0, -1.0])
+    return swing_arm(p, side, flex, abduct, bend, curl, fingers=hang, palm=(-1.0, 0.25, 0.0))
+
+
+def sway_base(t, beats, amount=1.0):
+    """
+    The Breakdown sway: the weight shifts from foot to foot, two beats each
+    way, a little squarer than a sine so it settles on each foot. The hips
+    carry over the standing foot, the free knee softens and its heel peels
+    up, the chest counters the hips, the head rolls after the body and looks
+    up towards the Booth. Returns the Pose and the shift (-1 right to 1 left).
+    """
+    p = Pose()
+    phase = 2 * math.pi * t / 4
+    shift = (math.sin(phase) + math.sin(3 * phase) / 6) / (5 / 6)
+    late = math.sin(phase - 0.9)  # the upper body follows the hips
+    later = math.sin(phase - 1.5)  # the head follows the chest
+    swell = 1.0 + 0.12 * math.sin(2 * math.pi * t / beats)  # the second sway a little bigger, so it isn't a machine
+    a = amount * swell
+    transfer = 1 - abs(shift)
+    p.root = np.array([0.08 * a * shift, 0.008 * math.sin(2 * phase), -0.022 - 0.018 * transfer - 0.006 * dip(t, 0.0, 0.6)])
+    p.tilt = np.array([1.5, -5.5 * a * shift, 5.0 * a * late])
+    p.rot('spine', y=3.0 * a * shift, z=-1.5 * a * late)
+    p.rot('chest', y=3.5 * a * late, x=-2.0)
+    p.rot('upper-chest', y=2.0 * a * late, x=-1.5 + 1.2 * math.sin(2 * math.pi * t / 2))  # a slow breath
+    p.rot('neck', x=-6.0, y=-2.0 * a * later)
+    p.rot('head', x=-10.0 + 2.0 * dip(t, 0.1, 0.6), y=-6.0 * a * later, z=-5.0 * a * math.sin(phase - 1.2))
+    p.rot('clavicle', y=-2.0, side='both')
+    # The free foot's heel peels up as the weight leaves it.
+    p.roll('l', 9.0 * smooth(max(0.0, -shift - 0.35) / 0.65), 0.0)
+    p.roll('r', 9.0 * smooth(max(0.0, shift - 0.35) / 0.65), 0.0)
+    return p, shift, late
+
+
+def moment_hands_up(t, beats):
+    """
+    Lead In: both hands up, waving side to side overhead, one cycle over the
+    4 beats, the wrists leading and the hands whipping over at each end; the
+    knees bounce up on every beat, so the hands are highest on each downbeat.
+    """
+    p = Pose()
+    phase = 2 * math.pi * t / beats
+    swing = 19.0 * math.sin(phase)  # the arms' lean, + to the person's left
+    hand = 30.0 * math.sin(phase - 0.55)  # the hands trail the arms and whip past them
+    down = 0.5 - 0.5 * math.cos(2 * math.pi * per_beat(t))  # 0 on the beat, 1 on the off-beat
+    late_down = 0.5 - 0.5 * math.cos(2 * math.pi * per_beat(t, 0.12))
+    p.root = np.array([-0.03 * math.sin(phase - 0.3), 0.0, -0.012 - 0.042 * down])
+    p.tilt = np.array([-1.0 + 1.5 * down, 3.0 * math.sin(phase - 0.3), 0.0])
+    p.rot('spine', x=-2.0, y=2.0 * math.sin(phase - 0.2))
+    p.rot('chest', x=-4.0 + 1.5 * late_down, y=3.0 * math.sin(phase - 0.4))
+    p.rot('upper-chest', x=-3.0, y=3.0 * math.sin(phase - 0.55))
+    p.rot('neck', x=-6.0)
+    p.rot('head', x=-12.0 + 4.0 * late_down, y=6.0 * math.sin(phase - 0.9), z=4.0 * math.sin(phase - 0.9))
+    p.rot('clavicle', y=-20.0, side='both')
+    reach = 0.468 + 0.01 * (1 - down)  # the arms stretch up on the beat
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        base = unit(sign * 0.42, -0.2, 1.0)
+        arm = lean(swing, base)
+        shoulder = SHOULDER * np.array([sign, 1, 1])
+        wrist = shoulder + reach * arm
+        fingers = lean(swing + hand - swing * 0.2, unit(sign * 0.25, -0.12, 1.0))
+        palm = lean(swing * 0.5, unit(-sign * 0.25, -1.0, -0.1))
+        pole = (sign * 0.6, 1.0, -0.3)  # the elbows soft, back out of sight
+        if side == 'r':
+            wrist, fingers, palm, pole = mirror(wrist), mirror(fingers), mirror(palm), mirror(pole)
+        p.reach(side, wrist, pole, fingers=fingers, palm=palm, curl=8.0, share=0.5, frame='shoulder')
+    p.roll('l', 0.0)  # feet flat: the legs on the knee hinge
+    return p
+
+
+def moment_clap(t, beats):
+    """
+    Build: an overhead clap on every beat, the hands meeting above and in
+    front of the head at each whole beat, springing apart and accelerating
+    back in; the knees bob down with each clap and the chest gives a little.
+    """
+    p = Pose()
+    x = per_beat(t)
+    u = x + 0.075 * math.sin(2 * math.pi * x)  # quick off the clap, gathering speed back in
+    open_ = math.sin(math.pi * u)
+    give = bump(t, 1.0, 0.1, 0.42)  # the body gives just after each clap
+    sway = math.sin(2 * math.pi * t / beats)
+    p.root = np.array([0.018 * sway, 0.0, -0.015 - 0.032 * give])
+    p.tilt = np.array([1.0 * give, -2.0 * sway, 2.0 * math.sin(2 * math.pi * t / beats - 0.5)])
+    p.rot('spine', x=-1.0, y=1.5 * sway)
+    p.rot('chest', x=-3.0 + 2.5 * give)
+    p.rot('upper-chest', x=-3.0 + 1.5 * give)
+    p.rot('neck', x=-6.0)
+    p.rot('head', x=-14.0 + 4.0 * bump(t, 1.0, 0.18, 0.4), z=3.0 * math.sin(2 * math.pi * t / beats - 1.0))
+    p.rot('clavicle', y=-17.0 + 3.0 * open_, side='both')
+    closed, apart = np.array([0.06, -0.15, 1.75]), np.array([0.2, -0.12, 1.67])
+    wrist = closed + (apart - closed) * open_
+    fingers = unit(-0.13, -0.1, 1.0) * (1 - open_) + unit(0.3, -0.2, 1.0) * open_
+    palm = unit(-1.0, 0.0, 0.0) * (1 - open_) + unit(-0.8, -0.6, 0.1) * open_
+    p.reach('both', wrist, (1.0, 0.5, -0.45), fingers=fingers, palm=palm, curl=-3.0 + 12.0 * open_, share=0.55, thumb=-28.0 + 30.0 * open_)
+    p.roll('l', 0.0)
+    return p
+
+
+def crouch_root(t):
+    """The crouch-and-spring's hips: height above rest (z) through the loop, with the flight ballistic."""
+    t = t % 8.0
+    lift, land = 0.12, 0.9
+    take_off_z = 0.05
+    v0 = G_BEATS * (land - lift) / 2
+    if lift <= t <= land:
+        tau = t - lift
+        return take_off_z + v0 * tau - 0.5 * G_BEATS * tau * tau
+    keys = [
+        (0.0, -0.16, 2.0), (lift, take_off_z, v0), (land, take_off_z, -v0), (1.28, -0.17),
+        (1.75, -0.04), (2.0, -0.065), (2.5, -0.02), (3.0, -0.075), (3.5, -0.045),
+        (4.0, -0.13), (4.5, -0.1), (5.0, -0.19), (5.5, -0.16), (6.0, -0.25), (6.5, -0.22),
+        (7.0, -0.31), (7.35, -0.29), (7.75, -0.4),
+    ]
+    # The flight's stretch is the curve's own segment between take-off and landing; skip it.
+    return curve(t, 8.0, keys)
+
+
+def moment_crouch(t, beats):
+    """
+    Build into Drop: on beat 0 the person explodes up out of a deep crouch,
+    takes off just after it, is at the top of the jump with arms flung
+    overhead at about beat 0.5 and lands just before beat 1, the knees taking
+    the weight; they recover into a standing bounce, then from beat 3 sink a
+    little more on every beat into a deep coil, hands dropping to the knees
+    and head going down, and in the last half beat swing the arms back for
+    the spring.
+    """
+    p = Pose()
+    t = t % beats
+    lift, land = 0.12, 0.9
+    z = crouch_root(t)
+    depth = max(0.0, -z)
+    air = lift < t < land
+    p.root = np.array([0.0, 0.28 * depth, z])
+    # The torso folds over the knees as they bend, opens up through the spring.
+    fold = curve(t, beats, [(0.0, 4.0), (0.3, -7.0), (0.75, -3.0), (1.15, 9.0), (1.5, 5.0), (2.2, 2.0), (4.0, 4.0), (7.0, 8.0), (7.7, 13.0)])
+    p.tilt = np.array([55.0 * depth + fold, 0.0, 0.0])
+    p.rot('spine', x=22.0 * depth + 0.5 * fold)
+    p.rot('chest', x=18.0 * depth + 0.4 * fold)
+    p.rot('upper-chest', x=8.0 * depth)
+    head = curve(t, beats, [(0.0, -22.0), (0.45, -26.0), (0.95, 2.0), (1.35, 10.0), (2.0, -2.0), (3.0, 0.0), (5.0, 8.0), (7.0, 20.0), (7.55, 14.0)])
+    p.rot('neck', x=0.35 * head - 12.0 * depth)
+    p.rot('head', x=0.65 * head - 18.0 * depth)
+    p.rot('clavicle', y=curve(t, beats, [(0.0, -6.0), (0.45, -22.0), (1.2, -5.0), (3.0, -2.0), (7.0, 2.0), (7.75, -4.0)]), side='both')
+    # Feet: flat in the crouch, rolling on to the balls for the push, pointed
+    # in the air, toes then heels on landing.
+    roll = curve(t, beats, [(7.8, 0.0), (0.02, 12.0), (lift, 40.0), (0.5, 30.0), (land - 0.02, 22.0), (1.02, 0.0)])
+    if 1.02 < t < 7.8:
+        roll = 0.0
+    feet_up = 0.0
+    if air:
+        tau = (t - lift) / (land - lift)
+        feet_up = (crouch_root(t) - 0.05) + 0.11 * math.sin(math.pi * tau) ** 1.5  # knees tucked at the top
+    toes = 0.55 if air else 0.0
+    for s in 'lr':
+        p.step(s, z=max(0.0, feet_up))
+        p.roll(s, max(0.0, roll), toes)
+    # Arms: swung back for the coil, flung up through the spring, out for
+    # balance on landing, bouncing, then hanging towards the knees.
+    flex, abduct, bend = curve(t, beats, [
+        (7.0, (28.0, 12.0, 22.0)),
+        (7.4, (14.0, 12.0, 16.0)),
+        (7.7, (-62.0, 14.0, 10.0)),     # swung back: the deepest coil
+        (0.05, (50.0, 16.0, 14.0)),     # whipping forward and up
+        (0.24, (140.0, 18.0, 14.0)),
+        (0.48, (172.0, 22.0, 10.0)),    # flung overhead at the top
+        (0.72, (164.0, 27.0, 18.0)),
+        (1.0, (115.0, 32.0, 24.0)),
+        (1.3, (60.0, 26.0, 45.0)),      # out in front for balance on landing
+        (1.85, (24.0, 15.0, 72.0)),     # bouncing, elbows bent
+        (3.0, (22.0, 14.0, 76.0)),
+        (4.4, (14.0, 12.0, 52.0)),
+        (6.0, (18.0, 12.0, 30.0)),
+    ])
+    pump = bump(t, 1.0, 0.1, 0.4) if 1.8 < t < 4.2 else 0.0
+    curl = curve(t, beats, [(7.6, 35.0), (0.3, 6.0), (1.2, 25.0), (3.0, 45.0), (6.0, 30.0)])
+    swing_arm(p, 'both', flex - 6.0 * pump, abduct, bend + 12.0 * pump, curl)
+    return p
+
+
+def moment_sway(t, beats):
+    p, shift, late = sway_base(t, beats)
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        # The arms hang loose and swing after the body, like pendulums.
+        relaxed_arm(p, side, swing=4.0 * math.sin(2 * math.pi * t / 2 - 0.8 + sign), sway=-6.0 * math.sin(2 * math.pi * t / 4 - 1.3) * sign)
+    return p
+
+
+def moment_sway_phone(t, beats):
+    """The sway, the right hand holding a phone up to film the Booth, kept steady against the body's sway."""
+    p, shift, late = sway_base(t, beats, 0.85)
+    relaxed_arm(p, 'l', swing=4.0 * math.sin(2 * math.pi * t / 2 - 0.8), sway=-6.0 * math.sin(2 * math.pi * t / 4 - 1.3))
+    # Held out in front of the face, steadied: it moves a third as much as the chest.
+    wrist = np.array([-0.25, -0.4, 1.66]) + np.array([-0.04 * shift, 0.0, 0.01 * math.sin(2 * math.pi * t / 2)])
+    p.reach('r', mirror(wrist), mirror((-1.0, 0.3, -0.6)), fingers=mirror((0.227, 0.559, 0.798)), palm=mirror((0.962, -0.259, -0.092)), curl=20.0, share=0.5)
+    p.rot('head', x=-6.0, y=-3.0 * shift)
+    return p
+
+
+def moment_sway_lighter(t, beats):
+    """The sway, the left hand holding a lighter high, the arm swaying in an arc with the body and just after it."""
+    p, shift, late = sway_base(t, beats, 0.9)
+    relaxed_arm(p, 'r', swing=4.0 * math.sin(2 * math.pi * t / 2 - 0.8), sway=6.0 * math.sin(2 * math.pi * t / 4 - 1.3))
+    arc = 16.0 * math.sin(2 * math.pi * t / 4 - 0.6)
+    arm = lean(arc, unit(0.22, -0.2, 1.0))
+    wrist = SHOULDER + 0.465 * arm
+    fingers = lean(arc * 1.25, unit(-0.03, -0.16, 1.0))
+    palm = lean(arc * 0.5, unit(-0.08, -0.98, -0.16))
+    p.reach('l', wrist, (0.6, 1.0, -0.3), fingers=fingers, palm=palm, curl=30.0, share=0.5, frame='shoulder')
+    p.rot('clavicle', y=-14.0, side='l')
+    return p
+
+
+MOMENT_KEYS = {
+    'moment-hands-up': moment_hands_up, 'moment-clap': moment_clap, 'moment-crouch': moment_crouch,
+    'moment-sway': moment_sway, 'moment-sway-phone': moment_sway_phone, 'moment-sway-lighter': moment_sway_lighter,
+}
 
 
 # ------------------------------------------------------------------ The clips.
@@ -781,8 +1266,17 @@ CLIPS = [
     {'id': 'walk', 'group': 'reaction', 'beats': 4, 'mocap': {'clip': '07_01', 'seconds': (0.1, 2.6), 'travel': True, 'range': (95, 135)}},
     {'id': 'shout', 'group': 'reaction', 'beats': 4, 'keyed': 'shout', 'bpm': REFERENCE_BPM},
     {'id': 'stand-side', 'group': 'reaction', 'beats': 8, 'keyed': 'stand-side', 'bpm': REFERENCE_BPM},
+    # Music Moments (app ADR-0060, issue #211): the crowd's reactions to what's in the music.
+    {'id': 'moment-hands-up', 'group': 'moment', 'beats': 4, 'keyed': 'moment-hands-up', 'bpm': REFERENCE_BPM},
+    {'id': 'moment-clap', 'group': 'moment', 'beats': 4, 'keyed': 'moment-clap', 'bpm': REFERENCE_BPM},
+    {'id': 'moment-crouch', 'group': 'moment', 'beats': 8, 'keyed': 'moment-crouch', 'bpm': REFERENCE_BPM},
+    {'id': 'moment-sway', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway', 'bpm': REFERENCE_BPM},
+    {'id': 'moment-sway-phone', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway-phone', 'bpm': REFERENCE_BPM, 'holds': {'prop-hand-r': 'phone'}},
+    {'id': 'moment-sway-lighter', 'group': 'moment', 'beats': 8, 'keyed': 'moment-sway-lighter', 'bpm': REFERENCE_BPM, 'holds': {'prop-hand-l': 'lighter'}},
 ]
 ENERGY_GROUPS = ('idle', 'groove', 'dance', 'jump')
+# Groups whose loops also have half-time and double-time versions: the Energy Groups and the Music Moments.
+TIMED_GROUPS = ENERGY_GROUPS + ('moment',)
 CMU_DESCRIPTIONS = {
     '137_28': 'Normal Wait', '140_06': 'Idle', '140_07': 'Idle', '111_05': 'Dance', '113_04': 'Dance',
     '141_12': 'Dance, Twist', '120_05': 'Mickey Dance', '07_01': 'walk',
@@ -827,6 +1321,62 @@ def to_gltf_matrices(m):
     return out
 
 
+# Music Moments' quality checks (issue #211), also made by pipeline/crowd.mjs
+# from the published float16 data.
+PLANTED = 0.005  # a ball of the foot within this of its rest height is on the floor (a heel 3 mm)
+MAX_SLIDE = 0.003  # metres a planted foot may move across the floor from one frame to the next
+HEAD_CENTRE = np.array([0.0, 0.02, 0.0])  # from the head mount (prop-head), Blender space
+HEAD_REACH = np.array([0.11, 0.10, 0.165])  # the head and hair's half widths (side, front-back, up)
+HAND_MARGIN = 0.035  # the palm's centre stays this far further out (the hand's thickness and a gap)
+
+
+def foot_slide(rig, m):
+    """
+    The furthest a planted foot moves across the floor between two frames
+    (wrapping round the loop), in metres: the ball of each foot while it is
+    on the floor, and the ankle (over the heel) while the heel is down.
+    """
+    heads = np.einsum('fbij,bj->fbi', m[..., :3], rig.heads) + m[..., 3]
+    worst = 0.0
+    for s in 'lr':
+        for bone, slack in ((f'toes-{s}', PLANTED), (f'foot-{s}', 0.003)):
+            b = rig.index[bone]
+            down = heads[:, b, 2] <= rig.heads[b, 2] + slack
+            both = down & np.roll(down, -1)
+            moves = np.linalg.norm(np.roll(heads[:, b, :2], -1, axis=0) - heads[:, b, :2], axis=1)
+            if both.any():
+                worst = max(worst, float(moves[both].max()))
+    return worst
+
+
+def hand_clearance(rig, m):
+    """
+    How clear of the head and hair the palms stay: the least, over the loop,
+    of each palm centre's (prop-hand bone) scaled distance from the centre
+    of an ellipsoid round the head (HEAD_REACH, grown by HAND_MARGIN) in the
+    head's frame. Below 1, a hand is in the head or hair.
+    """
+    h, mount = rig.index['head'], rig.index['prop-head']
+    centre = rig.heads[mount] + HEAD_CENTRE
+    least = np.inf
+    for s in 'lr':
+        palm = np.einsum('fij,j->fi', m[:, rig.index[f'prop-hand-{s}'], :, :3], rig.heads[rig.index[f'prop-hand-{s}']]) + m[:, rig.index[f'prop-hand-{s}'], :, 3]
+        posed_centre = np.einsum('fij,j->fi', m[:, h, :, :3], centre) + m[:, h, :, 3]
+        local = np.einsum('fji,fj->fi', m[:, h, :, :3], palm - posed_centre)
+        least = min(least, float(np.sqrt(((local / (HEAD_REACH + HAND_MARGIN)) ** 2).sum(axis=1)).min()))
+    return least
+
+
+def from_gltf_matrices(t):
+    """The inverse of to_gltf_matrices, as float64."""
+    g = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+    t = t.astype(np.float64)
+    out = np.zeros_like(t)
+    out[..., :3] = g.T @ t[..., :3] @ g
+    out[..., 3] = t[..., 3] @ g
+    return out
+
+
 def seam(rig, m):
     """
     In metres, the furthest any bone head moves from the last frame back to
@@ -862,6 +1412,11 @@ def bake(rig, sources):
             'stepsBesideSeamMetres': round(around, 4),
             'largestStepMetres': round(step, 4),
         })
+        if entry['group'] == 'moment':
+            # Measured on the float16 data, as the app plays it.
+            played = from_gltf_matrices(baked)
+            entry['footSlideMetres'] = round(foot_slide(rig, played), 4)
+            entry['handClearance'] = round(hand_clearance(rig, played), 3)
         rows.append(baked.reshape(frames, -1, 4))
         blender[entry['id']] = m
         catalogue[entry['id']] = entry
@@ -870,7 +1425,7 @@ def bake(rig, sources):
     # half as many beats at twice or half the tempo, so a dancer moves on
     # every other beat of a fast Track, or twice a beat of a slow one.
     for entry in list(catalogue.values()):
-        if entry['group'] not in ENERGY_GROUPS:
+        if entry['group'] not in TIMED_GROUPS:
             continue
         base = {k: entry[k] for k in ('group', 'row', 'frames', 'loop', 'source') if k in entry}
         catalogue[f'{entry["id"]}-half-time'] = {'id': f'{entry["id"]}-half-time', **base, 'of': entry['id'], 'beats': entry['beats'] * 2, 'bpm': round(entry['bpm'] * 2, 2), 'timing': 'half-time'}
@@ -904,11 +1459,13 @@ def animations_catalogue(rig, texture, catalogue):
 
 # The reactions and Crowd Behaviour clips #157 asks for.
 REACTIONS = ('boo', 'turn-away', 'look-aside', 'murmur', 'cheer', 'phone', 'lighter', 'crowd-surf', 'walk', 'shout', 'stand-side')
+# The Music Moment clips the app's issue #211 asks for.
+MOMENTS = ('moment-hands-up', 'moment-clap', 'moment-crouch', 'moment-sway', 'moment-sway-phone', 'moment-sway-lighter')
 SEAM_SLACK = 1.5  # a seam may move up to this many times the steps beside it (plus 5 mm)
 
 
 def check(animations):
-    """The bake's own checks: seams, beat counts, the texture's size, and every group and reaction."""
+    """The bake's own checks: seams, beat counts, the texture's size, every group, reaction and Music Moment, feet and hands."""
     problems = []
     height = animations['format']['height']
     if height > MAX_ROWS:
@@ -937,4 +1494,16 @@ def check(animations):
     for reaction in REACTIONS:
         if reaction not in clips:
             problems.append(f'no {reaction} clip')
+    for moment in MOMENTS:
+        clip = clips.get(moment)
+        if clip is None:
+            problems.append(f'no {moment} clip')
+            continue
+        for timing in ('half-time', 'double-time'):
+            if f'{moment}-{timing}' not in clips:
+                problems.append(f'{moment} has no {timing} version')
+        if clip['footSlideMetres'] > MAX_SLIDE:
+            problems.append(f'{moment}: a planted foot slides {clip["footSlideMetres"] * 1000:.1f} mm in a frame (at most {MAX_SLIDE * 1000:.0f} mm)')
+        if clip['handClearance'] < 1:
+            problems.append(f'{moment}: a hand comes within {HAND_MARGIN * 1000:.0f} mm of the head and hair (clearance {clip["handClearance"]:.2f}, at least 1)')
     return problems
