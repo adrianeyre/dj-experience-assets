@@ -46,12 +46,14 @@ SHOES_FROM = 1.95
 HAIR_STYLES = ('crop', 'short', 'curly', 'bob', 'long', 'bun')
 
 # Triangles at each level of detail. A person is a body, an outfit and a
-# hair style: 4,000-6,000 triangles near, 600-800 far (ADR-0054).
+# hair style: 4,000-6,000 triangles near, 1,700-2,300 far (ADR-0054). The far
+# level was 600-800 until asset version 6, which left the people behind the
+# front rows with spiked hands, faceted heads and smeared faces.
 TARGETS = {
-    'body': {'near': 2900, 'far': 330},
-    'eyes': {'near': 96, 'far': 24},
-    'outfit': {'tshirt': (1650, 250), 'vest': (1450, 230), 'shirt': (1850, 270), 'hoodie': (1950, 280), 'dress': (1900, 270)},
-    'hair': {'crop': (320, 56), 'short': (420, 64), 'curly': (520, 80), 'bob': (560, 84), 'long': (720, 100), 'bun': (520, 80)},
+    'body': {'near': 2900, 'far': 1100},
+    'eyes': {'near': 96, 'far': 48},
+    'outfit': {'tshirt': (1650, 640), 'vest': (1450, 560), 'shirt': (1850, 720), 'hoodie': (1950, 760), 'dress': (1900, 740)},
+    'hair': {'crop': (320, 120), 'short': (420, 160), 'curly': (520, 200), 'bob': (560, 220), 'long': (720, 280), 'bun': (520, 200)},
 }
 
 LODS = ('near', 'far')
@@ -475,10 +477,10 @@ def hair_pieces(ref, style):
     noise = np.random.default_rng(len(style)).random(len(positions))
     field = hairline
     if style == 'crop':
-        thickness = 0.0035 * inside
+        thickness = 0.006 * inside
         shade = 0.92 - 0.12 * noise
     elif style == 'short':
-        thickness = (0.004 + 0.006 * top) * inside
+        thickness = (0.008 + 0.01 * top) * inside
         shade = 0.95 - 0.15 * noise * (1 - top)
     elif style == 'curly':
         thickness = (0.026 + 0.01 * top) * np.maximum(inside, 0.5)
@@ -561,9 +563,12 @@ def body_pieces(ref, inset=0.006, close_mouth=False):
         positions[cavity, 1] = front + 0.006
         positions[cavity, 2] = mz + (positions[cavity, 2] - mz) * 0.3
     moved, faces = cut_faces(ref.tris, positions, field)
-    head = ref.zones(moved)['zone'] == 'head'
+    zones_moved = ref.zones(moved)
+    head = zones_moved['zone'] == 'head'
     front = smoothstep(0.02, -0.04, moved[:, 1] - ref.head_centre[1])
-    preserve = np.round(np.clip(head * (0.35 + 0.65 * front), 0, 1) * 4) / 4
+    # Hands keep their fingers' shape: decimated freely, they collapse into spikes.
+    hands = (zones_moved['zone'] == 'arm') & (zones_moved['arm'] >= 2.0)
+    preserve = np.round(np.clip(np.maximum(head * (0.35 + 0.65 * front), 0.6 * hands), 0, 1) * 4) / 4
     skin = Piece(moved, faces, slot=0)
     preserve = preserve[np.unique(faces)]
     eye_tris = np.concatenate([ref.base.triangles('helper-l-eye')[0], ref.base.triangles('helper-r-eye')[0]])
@@ -670,9 +675,9 @@ def build_parts(ref):
     parts = {}
     uv = face_uv(ref)
     for lod in LODS:
-        # The far body is coarser, so its limbs sit deeper under the clothes, and its face keeps less detail.
-        skin, preserve, eyes = body_pieces(ref, inset=0.006 if lod == 'near' else 0.016, close_mouth=lod == 'far')
-        parts[('body', 'body', lod)] = Part(ref, 'body', 'body', lod, [(skin, TARGETS['body'][lod], preserve if lod == 'near' else preserve * 0.5), (eyes, TARGETS['eyes'][lod], None)], uv=uv)
+        # The far body is coarser, so its limbs sit a little deeper under the clothes.
+        skin, preserve, eyes = body_pieces(ref, inset=0.006 if lod == 'near' else 0.01, close_mouth=False)
+        parts[('body', 'body', lod)] = Part(ref, 'body', 'body', lod, [(skin, TARGETS['body'][lod], preserve), (eyes, TARGETS['eyes'][lod], None)], uv=uv)
     for cut in CUTS:
         pieces = outfit_pieces(ref, cut)
         total = sum(len(p.triangles) for p in pieces)

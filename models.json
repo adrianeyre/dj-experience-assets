@@ -3,7 +3,7 @@
   "budgets": {
     "hero-gear": { "triangles": 30000, "maxTextureSize": 1024, "textures": 10, "bytes": 2000000 },
     "venue": { "triangles": 150000, "maxTextureSize": 2048, "textures": 24, "bytes": 15000000 },
-    "crowd": { "people": { "near": [4000, 6000], "far": [600, 800] }, "maxTextureSize": 512, "textures": 3, "bytes": 2000000 },
+    "crowd": { "people": { "near": [4000, 6000], "far": [1700, 2300] }, "maxTextureSize": 512, "textures": 3, "bytes": 2000000 },
     "prop": { "triangles": 5000, "maxTextureSize": 512, "textures": 3, "bytes": 300000 }
   },
   "models": [
