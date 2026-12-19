@@ -31,7 +31,7 @@ The dance loops and the walk are retargeted from the [CMU Graphics Lab Motion Ca
 
 `crowd-motion-sources.json` pins these 8 files to that commit with their SHA-256; `pipeline/fetch-crowd-sources.mjs` downloads and checks them.
 
-Keyed by hand in `blender/crowd_motion.py` (MIT, like the rest of this repo): `groove-nod`, `groove-two-step`, `groove-bob-clap`, `jump-hands-up`, `jump-fist-pump`, `jump-pogo`, `boo`, `turn-away`, `look-aside`, `murmur`, `cheer`, `phone`, `lighter`, `crowd-surf`, `shout`, `stand-side`.
+Keyed by hand in `blender/crowd_motion.py` (MIT, like the rest of this repo): `groove-nod`, `groove-two-step`, `groove-bob-clap`, `jump-hands-up`, `jump-fist-pump`, `jump-pogo`, `boo`, `turn-away`, `look-aside`, `murmur`, `cheer`, `phone`, `lighter`, `crowd-surf`, `shout`, `stand-side`, and every Dance Style's loops from version 7: `skank-*`, `footwork-*`, `stomp-*` and `conga-*`.
 
 ## Gear
 

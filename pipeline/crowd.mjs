@@ -21,6 +21,10 @@ export const GROUPS = { adult: 12, child: 2, older: 2 };
 /** The reactions and Crowd Behaviour clips the app's issue #157 asks for. */
 export const REACTIONS = ['boo', 'turn-away', 'look-aside', 'murmur', 'cheer', 'phone', 'lighter', 'crowd-surf', 'walk', 'shout', 'stand-side'];
 
+/** The Dance Styles (the app's issue #164), and the Energy Groups each has its own loops in. */
+export const STYLES = ['skank', 'footwork', 'stomp', 'conga'];
+export const STYLE_GROUPS = ['groove', 'dance', 'jump'];
+
 /** All bodies and animations together, gzipped (ADR-0054). */
 export const DOWNLOAD_BUDGET = 3_000_000;
 
@@ -126,6 +130,25 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
     for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Energy Group ${group} lacks ${timing} versions`);
   }
   for (const reaction of REACTIONS) if (!clips[reaction]) problems.push(`${where}: no ${reaction} clip`);
+  // Dance Styles (from version 6, the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
+  if (animations.styles) {
+    for (const style of STYLES) {
+      const groups = animations.styles[style] ?? {};
+      for (const group of STYLE_GROUPS) {
+        const timings = groups[group] ?? {};
+        const loops = timings.normal ?? [];
+        if (loops.length < (group === 'jump' ? 2 : 1)) problems.push(`${where}: Dance Style ${style} has ${loops.length} ${group} loops`);
+        for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Dance Style ${style} lacks ${timing} versions of its ${group} loops`);
+        for (const id of Object.values(timings).flat()) if (clips[id]?.style !== style || clips[id]?.group !== group) problems.push(`${where}: Dance Style ${style}'s ${group} lists ${id}, which isn't one of its ${group} clips`);
+      }
+      if (!(groups.jump?.normal ?? []).some((id) => /hands-up/.test(id))) problems.push(`${where}: Dance Style ${style} has no hands-up jump`);
+    }
+    for (const clip of Object.values(clips)) {
+      if (!clip.style) continue;
+      if (!STYLES.includes(clip.style)) problems.push(`${where}: clip ${clip.id} has the unknown Dance Style ${clip.style}`);
+      if (Object.values(animations.groups[clip.group] ?? {}).flat().includes(clip.id)) problems.push(`${where}: clip ${clip.id} is a ${clip.style} loop, but is listed with the general ${clip.group} loops`);
+    }
+  }
   const total = gzipSync(glbBytes, { level: 9 }).byteLength + gzipSync(bytes, { level: 9 }).byteLength;
   if (total > DOWNLOAD_BUDGET) problems.push(`${where}: the bodies and animations are ${(total / 1e6).toFixed(2)} MB gzipped; the budget is ${DOWNLOAD_BUDGET / 1e6} MB`);
   for (const source of animations.sources) if (!['CMU-mocap', 'MIT'].includes(source.licence)) problems.push(`${where}: animation source "${source.name}" is ${source.licence}`);
