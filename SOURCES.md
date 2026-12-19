@@ -16,22 +16,22 @@ Everything else in the crowd (the outfit cuts, the hair styles, the face map, th
 
 ## The crowd's animations (app issue #157, ADR-0054)
 
-The dance loops and the walk are retargeted from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), in Bruce Hahne's BVH conversion, from [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap/tree/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4) at commit `5d98bb6`. CMU: "This data is free for use in research and commercial projects worldwide." Bruce Hahne places no further restrictions on the conversion. No credit is required. CMU asks publications to say "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+The idle loops and the walk (and, in versions 4–8, the full dancing loops) are retargeted from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), in Bruce Hahne's BVH conversion, from [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap/tree/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4) at commit `5d98bb6`. CMU: "This data is free for use in research and commercial projects worldwide." Bruce Hahne places no further restrictions on the conversion. No credit is required. CMU asks publications to say "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 
 | Clip | CMU's description | Crowd clips |
 | --- | --- | --- |
 | [07_01](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/007/07_01.bvh) | walk | `walk` |
-| [111_05](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/111/111_05.bvh) | Dance | `dance-111` |
-| [113_04](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/113/113_04.bvh) | Dance | `dance-113` |
-| [120_05](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/120/120_05.bvh) | Mickey Dance | `dance-mickey` |
+| [111_05](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/111/111_05.bvh) | Dance | `dance-111`, versions 4–8 |
+| [113_04](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/113/113_04.bvh) | Dance | `dance-113`, versions 4–8 |
+| [120_05](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/120/120_05.bvh) | Mickey Dance | `dance-mickey`, versions 4–8 |
 | [137_28](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/137/137_28.bvh) | Normal Wait | `idle-wait` |
 | [140_06](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/140/140_06.bvh) | Idle | `idle-shift` |
 | [140_07](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/140/140_07.bvh) | Idle | `idle-still` |
-| [141_12](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/141/141_12.bvh) | Dance, Twist | `dance-twist` |
+| [141_12](https://github.com/una-dinosauria/cmu-mocap/blob/5d98bb6b62b4735d89ff5f53e96899de2b92d8b4/data/141/141_12.bvh) | Dance, Twist | `dance-twist`, versions 4–8 |
 
-`crowd-motion-sources.json` pins these 8 files to that commit with their SHA-256; `pipeline/fetch-crowd-sources.mjs` downloads and checks them.
+`crowd-motion-sources.json` pins the 4 files version 9 uses (07_01, 137_28, 140_06 and 140_07) to that commit with their SHA-256; `pipeline/fetch-crowd-sources.mjs` downloads and checks them.
 
-Keyed by hand in `blender/crowd_motion.py` (MIT, like the rest of this repo): `groove-nod`, `groove-two-step`, `groove-bob-clap`, `jump-hands-up`, `jump-fist-pump`, `jump-pogo`, `boo`, `turn-away`, `look-aside`, `murmur`, `cheer`, `phone`, `lighter`, `crowd-surf`, `shout`, `stand-side`, and the Music Moment clips (from asset version 7) `moment-hands-up`, `moment-clap`, `moment-crouch`, `moment-sway`, `moment-sway-phone`, `moment-sway-lighter`, and every Dance Style's loops from version 8: `skank-*`, `footwork-*`, `stomp-*` and `conga-*`.
+Keyed by hand in `blender/crowd_motion.py` (MIT, like the rest of this repo): `groove-nod`, `groove-two-step`, `groove-bob-clap`, `jump-hands-up`, `jump-fist-pump`, `jump-pogo` (all keyed afresh in version 9), the full dancing loops from version 9 (`dance-bounce`, `dance-point`, `dance-twist`, `dance-sway-wave`), `boo`, `turn-away`, `look-aside`, `murmur`, `cheer`, `phone`, `lighter`, `crowd-surf`, `shout`, `stand-side`, and the Music Moment clips (from asset version 7) `moment-hands-up`, `moment-clap`, `moment-crouch`, `moment-sway`, `moment-sway-phone`, `moment-sway-lighter`, and every Dance Style's loops from version 8: `skank-*`, `footwork-*`, `stomp-*` and `conga-*`.
 
 ## Gear
 

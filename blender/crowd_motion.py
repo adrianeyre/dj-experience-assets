@@ -716,7 +716,17 @@ def reach_arms(rig, pose, d, hips_head, turn):
         along = d[hand] @ (rig.dirs[hand] / rig.lengths[hand])
         bend = np.cross(along, n)
         d[rig.index[f'fingers-{s}']] = axis_angle(bend, math.radians(r['curl'])) @ d[hand]
-        d[rig.index[f'thumb-{s}']] = axis_angle(bend, math.radians(r['thumb'])) @ d[hand]
+        # The thumb folds across towards the palm, about its own axis: about the
+        # fingers' it would swing out sideways from a fist.
+        thumb = rig.index[f'thumb-{s}']
+        thumb_along = d[hand] @ (rig.dirs[thumb] / rig.lengths[thumb])
+        lateral = thumb_along - (thumb_along @ along) * along  # how far it sticks out from the hand's line
+        thumb_bend = np.cross(lateral, n)  # turning that towards the palm folds it across
+        thumb_bend = thumb_bend / max(np.linalg.norm(thumb_bend), 1e-9)
+        if r['thumb'] >= 0:
+            d[thumb] = axis_angle(thumb_bend, math.radians(1.6 * r['thumb'])) @ d[hand]
+        else:  # opened away from the palm, as the Music Moments' claps were keyed
+            d[thumb] = axis_angle(bend, math.radians(r['thumb'])) @ d[hand]
         d[rig.index[f'prop-hand-{s}']] = d[hand]
 
 
@@ -1199,7 +1209,7 @@ def keyed(name, beats):
         p.rot('head', x=-12, z=8 * sway)
         return p
 
-    moments = {name: (lambda f: lambda t: f(t, beats))(f) for name, f in MOMENT_KEYS.items()}
+    moments = {name: (lambda f: lambda t: f(t, beats))(f) for name, f in {**MOMENT_KEYS, **CLUB_KEYS}.items()}
     return {
         **moments,
         'nod': nod, 'two-step': two_step, 'bob-clap': bob_clap,
@@ -1267,7 +1277,7 @@ def relaxed_arm(p, side, swing=0.0, sway=0.0, curl=22.0):
     `swing` and out by `sway` degrees, the hand hanging on in line with the
     forearm, its palm to the thigh.
     """
-    flex, abduct, bend = 7.0 + swing, 11.0 + sway, 20.0 + 0.5 * swing
+    flex, abduct, bend = 7.0 + swing, 14.0 + sway, 20.0 + 0.5 * swing  # out enough that the relaxed fingers clear the thigh
     hang = euler(x=-flex) @ euler(y=-abduct) @ euler(x=-bend - 6.0) @ np.array([0.0, 0.0, -1.0])
     return swing_arm(p, side, flex, abduct, bend, curl, fingers=hang, palm=(-1.0, 0.25, 0.0))
 
@@ -1358,11 +1368,11 @@ def moment_clap(t, beats):
     p.rot('neck', x=-6.0)
     p.rot('head', x=-14.0 + 4.0 * bump(t, 1.0, 0.18, 0.4), z=3.0 * math.sin(2 * math.pi * t / beats - 1.0))
     p.rot('clavicle', y=-17.0 + 3.0 * open_, side='both')
-    closed, apart = np.array([0.06, -0.15, 1.75]), np.array([0.2, -0.12, 1.67])
+    closed, apart = np.array([0.1, -0.15, 1.75]), np.array([0.2, -0.12, 1.67])
     wrist = closed + (apart - closed) * open_
     fingers = unit(-0.13, -0.1, 1.0) * (1 - open_) + unit(0.3, -0.2, 1.0) * open_
     palm = unit(-1.0, 0.0, 0.0) * (1 - open_) + unit(-0.8, -0.6, 0.1) * open_
-    p.reach('both', wrist, (1.0, 0.5, -0.45), fingers=fingers, palm=palm, curl=-3.0 + 12.0 * open_, share=0.55, thumb=-28.0 + 30.0 * open_)
+    p.reach('both', wrist, (1.0, 0.5, -0.45), fingers=fingers, palm=palm, curl=-30.0 + 38.0 * open_, share=0.55, thumb=-50.0 + 52.0 * open_)  # flat to clap: the relaxed hand's curl undone
     p.roll('l', 0.0)
     return p
 
@@ -1488,6 +1498,266 @@ MOMENT_KEYS = {
 }
 
 
+# ------------------------------------------------------------- Club dances.
+# The general club loops (the nodding, dancing and jumping Energy Groups),
+# keyed as people really dance in a club: the knees give on every beat (down
+# fast on the beat, up on the "and"), the weight shifts from foot to foot with
+# the hips dropping over the standing leg and the free heel peeling up, the
+# chest turns against the hips, the head nods just after the body and looks
+# up at the Booth, and the arms are bent at the elbow with loose fists,
+# pumping with the bounce a moment after it. They replace motion capture
+# that read as wandering and hunching, and early keyed loops that hardly
+# moved and held the hands splayed.
+def give(t, at=0.0):
+    """The knees' give through a beat: 1 at the bottom just after the beat, 0 at the top on the "and"."""
+    return curve(t - at, 1.0, [(0.0, 0.75), (0.12, 1.0), (0.3, 0.7), (0.62, 0.0), (0.85, 0.3)])
+
+
+def groove_core(t, depth=0.035, sway=0.045, period=2.0, nod=7.0, twist=4.0, lean_in=2.0):
+    """
+    The body under every club loop. `period` beats on each foot. Returns
+    the Pose, the shift (-1 right to 1 left) and the give, for the arms.
+    """
+    p = Pose()
+    down = give(t)
+    phase = math.pi * t / period
+    shift = (math.sin(phase) + math.sin(3 * phase) / 5) / 0.8  # settles on each foot
+    late = math.sin(phase - 0.6)
+    later = math.sin(phase - 1.0)
+    p.root = np.array([sway * shift, 0.004 * down, -0.018 - depth * down - 0.008 * (1 - abs(shift))])
+    p.tilt = np.array([lean_in + 3.0 * down, -4.0 * shift, twist * late])
+    p.rot('spine', y=2.5 * shift, x=1.5 * down)
+    p.rot('chest', y=-2.0 * late, z=-1.2 * twist * late, x=1.0 * down)
+    p.rot('upper-chest', z=-0.6 * twist * late)
+    nodding = give(t, 0.14)
+    p.rot('neck', x=-4.0 + 0.4 * nod * nodding)
+    p.rot('head', x=-6.0 + 0.6 * nod * nodding, y=-3.0 * later, z=0.8 * twist * later)
+    # The shoulders lift a little in turn on each beat.
+    alternate = math.cos(math.pi * t)
+    p.rot('clavicle', y=-1.5 + 3.0 * max(0.0, alternate) * down, side='l')
+    p.rot('clavicle', y=-1.5 + 3.0 * max(0.0, -alternate) * down, side='r')
+    # The free heel peels as the weight leaves it; both lift a touch at the top of each bounce.
+    up = 1 - down
+    p.roll('l', 14.0 * smooth(max(0.0, -shift - 0.3) / 0.7) + 3.0 * up, 0.0)
+    p.roll('r', 14.0 * smooth(max(0.0, shift - 0.3) / 0.7) + 3.0 * up, 0.0)
+    return p, shift, down
+
+
+def pump_arms(p, t, shift, size=1.0, flex=30.0, bend=92.0, curl=30.0, abduct=14.0, sides='lr'):
+    """
+    Bent arms with loose fists, the forearms pumping with the bounce a moment
+    after it, one a little before the other, the elbows swinging with the hips.
+    """
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        if side not in sides:
+            continue
+        lag = give(t, 0.1 + (0.06 if side == 'r' else 0.0))
+        alternate = math.cos(math.pi * t) * sign
+        swing_arm(p, side,
+                  flex + size * (12.0 * lag + 5.0 * alternate) + 6.0 * shift * sign,
+                  abduct + 3.0 * shift * sign,
+                  bend - size * (14.0 * lag) + 6.0 * alternate,
+                  curl)
+    return p
+
+
+def club_nod(t, beats):
+    """Nodding along: a small bounce on every beat, the weight easing over, arms low and loose."""
+    p, shift, down = groove_core(t, depth=0.028, sway=0.03, period=2.0, nod=11.0, twist=3.0)
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        lag = give(t, 0.12)
+        swing_arm(p, side, 14.0 + 7.0 * lag + 5.0 * shift * sign, 12.0, 48.0 - 10.0 * lag, 22.0)
+    return p
+
+
+def club_two_step(t, beats):
+    """
+    The side step: the left foot steps out on 1 and back in on 2, the right
+    out on 3 and back on 4, the weight following each step, bouncing on
+    every beat, the arms bent and swinging.
+    """
+    p, shift, down = groove_core(t, depth=0.032, sway=0.0, period=2.0, nod=7.0, twist=5.0)
+    # Each foot's step out to its own side and back, and its lift while it moves.
+    tt = t % beats
+
+    def move(start, out):
+        """A foot moving over 0.35 beats from `start`: (how far along, lift)."""
+        k = (tt - start) / 0.35
+        if 0.0 <= k <= 1.0:
+            return (smooth(k) if out else 1.0 - smooth(k)), 0.035 * math.sin(math.pi * k)
+        return None
+
+    def foot(out_at, in_at):
+        moving = move(out_at, True) or move(in_at, False)
+        if moving:
+            return moving
+        return (1.0 if out_at < tt < in_at else 0.0), 0.0
+
+    left, lift_l = foot(0.0, 1.0)
+    right, lift_r = foot(2.0, 3.0)
+    left_x, right_x = 0.11 * left, -0.11 * right
+    p.step('l', x=left_x, z=lift_l)
+    p.step('r', x=right_x, z=lift_r)
+    weight = (left_x + right_x) / 2
+    lean = curve(t, beats, [(0.0, 0.0), (0.5, 1.0), (1.5, 0.0), (2.5, -1.0), (3.5, 0.0)])
+    p.root = p.root + np.array([weight + 0.03 * lean, 0.0, 0.0])
+    p.tilt = p.tilt + np.array([0.0, -4.0 * lean, 0.0])
+    p.rolls = {'l': (12.0 if lift_l > 0.003 else 0.0, 0.0), 'r': (12.0 if lift_r > 0.003 else 0.0, 0.0)}
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        lag = give(t, 0.12)
+        swing = math.sin(math.pi * t / 2.0 - 0.5) * sign
+        swing_arm(p, side, 22.0 + 10.0 * lag - 10.0 * swing, 14.0 + 4.0 * lean * sign, 75.0 - 10.0 * lag, 26.0)
+    return p
+
+
+def club_bob_clap(t, beats):
+    """Bouncing, and clapping on the backbeat: 2 and 4."""
+    p, shift, down = groove_core(t, depth=0.03, sway=0.03, period=2.0, nod=9.0, twist=3.0)
+    clap = curve(t, 2.0, [(0.0, 0.0), (0.55, 0.15), (0.92, 0.85), (1.0, 1.0, 0.0), (1.12, 0.8), (1.5, 0.2)])
+    for side in 'lr':
+        # Hands meet in front of the chest on the clap.
+        flex = 48.0 + 8.0 * clap
+        abduct = 22.0 - 20.0 * clap
+        bend = 88.0 + 10.0 * clap
+        swing_arm(p, side, flex, abduct, bend, 18.0)
+    return p
+
+
+def club_bounce(t, beats):
+    """Full dancing: a deep bounce, the weight shifting every two beats, arms pumping, bigger in the second bar."""
+    bar = 1.0 + 0.2 * (0.5 - 0.5 * math.cos(2 * math.pi * t / beats))  # bigger through the second bar
+    p, shift, down = groove_core(t, depth=0.05 * bar, sway=0.05, period=2.0, nod=9.0, twist=7.0 * bar, lean_in=3.0)
+    pump_arms(p, t, shift, size=1.2 * bar)
+    return p
+
+
+def club_point(t, beats):
+    """
+    Pointing at the DJ: bouncing with the arms pumping for a bar, then the
+    right arm goes up at the Booth on 5 and punches up on every beat to 8.
+    """
+    p, shift, down = groove_core(t, depth=0.045, sway=0.04, period=2.0, nod=8.0, twist=5.0)
+    pump_arms(p, t, shift, size=1.1, sides='l')
+    tt = t % beats
+    up = smooth((tt - 3.6) / 0.45) * (1 - smooth((tt - 7.55) / 0.45)) if tt < 8.0 else 0.0
+    punch = give(t, 0.05)
+    flex = (1 - up) * (30.0 + 13.0 * give(t, 0.16)) + up * (128.0 + 14.0 * (1 - punch))
+    bend = (1 - up) * (92.0 - 15.0 * give(t, 0.16)) + up * (22.0 + 26.0 * punch)
+    swing_arm(p, 'r', flex, 14.0 + 6.0 * up, bend, 62.0)
+    p.rot('head', x=-6.0 - 6.0 * up + 0.6 * 8.0 * give(t, 0.14), y=-3.0 * math.sin(math.pi * t / 2 - 1.0))
+    return p
+
+
+def club_twist(t, beats):
+    """
+    Twisting: the hips turn from side to side on every beat over bent knees,
+    the shoulders against them, elbows out and moving with the chest.
+    """
+    p, shift, down = groove_core(t, depth=0.045, sway=0.02, period=2.0, nod=6.0, twist=0.0)
+    turn = math.sin(math.pi * t - 0.2)  # one way on one beat, back on the next
+    p.turn = 16.0 * turn
+    p.rot('spine', z=-9.0 * turn)
+    p.rot('chest', z=-9.0 * turn)
+    p.rot('upper-chest', z=-6.0 * turn)
+    p.rot('neck', z=-6.0 * turn)
+    p.rot('head', x=-7.0 + 5.0 * give(t, 0.14), z=-8.0 * turn)
+    for s in 'lr':
+        p.roll(s, 10.0 * down + 6.0 * abs(turn), 0.0)
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        swing_arm(p, side, 34.0 + 10.0 * turn * sign, 30.0 + 6.0 * give(t, 0.1), 96.0 - 8.0 * turn * sign, 28.0)
+    return p
+
+
+def club_sway_wave(t, beats):
+    """
+    A wide sway from foot to foot, the arms low and pumping for a bar, then
+    both hands up, waving over the head with the sway for a bar.
+    """
+    p, shift, down = groove_core(t, depth=0.04, sway=0.06, period=2.0, nod=7.0, twist=6.0)
+    tt = t % beats
+    up = smooth((tt - 3.5) / 0.5) * (1 - smooth((tt - 7.5) / 0.5)) if tt < 8.0 else 0.0
+    if tt < 0.5:
+        up = 0.0
+    late = math.sin(math.pi * t / 2.0 - 0.9)
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        lag = give(t, 0.12 + (0.06 if side == 'r' else 0.0))
+        low = (30.0 + 13.0 * lag + 6.0 * shift * sign, 14.0, 92.0 - 14.0 * lag)
+        high = (158.0 - 6.0 * lag, 22.0 + 14.0 * late * sign, 22.0 + 10.0 * lag)
+        flex, abduct, bend = (np.array(low) * (1 - up) + np.array(high) * up).tolist()
+        swing_arm(p, side, flex, abduct, bend, 30.0 - 12.0 * up)
+    p.rot('head', x=-6.0 - 8.0 * up + 0.6 * 7.0 * give(t, 0.14), y=-3.0 * late)
+    return p
+
+
+def jump_core(t, height=0.075, air=0.48, tuck=0.03):
+    """
+    A jump on every beat: down into the knees just before it, a push, a
+    ballistic flight (`air` beats, rising `height`), and the landing taken in
+    the knees on the next beat. Returns the Pose and how far up (0 to 1).
+    """
+    p = Pose()
+    x = (t % 1.0)
+    takeoff, land = 0.5 - air / 2, 0.5 + air / 2
+    if takeoff <= x <= land:
+        tau = (x - takeoff) / air
+        z = 4 * height * tau * (1 - tau)
+        feet = z - tuck * math.sin(math.pi * tau)
+        rise = z / height
+    else:
+        # On the floor: the landing's give and the next push, deepest on the beat.
+        k = (x - land) % 1.0 / (1.0 - air)  # 0 at landing to 1 at takeoff
+        z = -0.06 * math.sin(math.pi * k) ** 1.2
+        feet = 0.0
+        rise = 0.0
+    p.root = np.array([0.0, 0.0, z])
+    for s in 'lr':
+        p.step(s, z=max(0.0, feet))
+        p.roll(s, 22.0 * rise + (10.0 if x < takeoff and x > takeoff - 0.12 else 0.0), 0.6 if rise > 0 else 0.0)
+    crouch = max(0.0, -z) / 0.06
+    p.tilt = np.array([6.0 * crouch + 1.0, 0.0, 0.0])
+    p.rot('spine', x=4.0 * crouch)
+    p.rot('head', x=-12.0 + 10.0 * crouch)
+    return p, rise, crouch
+
+
+def club_jump_hands_up(t, beats):
+    """Jumping with both hands up, open, swaying side to side over the head, pushing up with each jump."""
+    p, rise, crouch = jump_core(t)
+    sway = math.sin(math.pi * t / 2.0)
+    p.tilt = p.tilt + np.array([0.0, -3.0 * sway, 0.0])
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        swing_arm(p, side, 160.0 + 8.0 * rise - 10.0 * crouch, 24.0 + 12.0 * sway * sign, 20.0 + 18.0 * crouch, 18.0)
+    p.rot('head', x=-16.0 + 10.0 * crouch)
+    return p
+
+
+def club_fist_pump(t, beats):
+    """Bouncing on the toes, the right fist punching up on every beat, the left arm bent and pumping."""
+    p, shift, down = groove_core(t, depth=0.05, sway=0.025, period=2.0, nod=10.0, twist=4.0)
+    for s in 'lr':
+        p.roll(s, 8.0 + 10.0 * (1 - down), 0.0)
+    punch = give(t, 0.02)
+    swing_arm(p, 'r', 138.0 + 22.0 * (1 - punch), 18.0, 18.0 + 55.0 * punch, 70.0)
+    pump_arms(p, t, shift, size=1.3, sides='l')
+    p.rot('head', x=-10.0 + 7.0 * give(t, 0.12))
+    return p
+
+
+def club_pogo(t, beats):
+    """Pogoing: straight up and down on every beat, the arms bent at the sides bouncing against it."""
+    p, rise, crouch = jump_core(t, height=0.09, air=0.52)
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        swing_arm(p, side, 26.0 + 22.0 * rise, 20.0 + 8.0 * rise, 95.0 - 25.0 * rise + 15.0 * crouch, 30.0)
+    return p
+
+
+CLUB_KEYS = {
+    'club-nod': club_nod, 'club-two-step': club_two_step, 'club-bob-clap': club_bob_clap,
+    'club-bounce': club_bounce, 'club-point': club_point, 'club-twist': club_twist, 'club-sway-wave': club_sway_wave,
+    'club-jump-hands-up': club_jump_hands_up, 'club-fist-pump': club_fist_pump, 'club-pogo': club_pogo,
+}
+
+
 # ------------------------------------------------------------------ The clips.
 # Energy Groups (ADR-0054) by Crowd Energy, and the reactions and Crowd
 # Behaviour clips. `mocap`: a CMU clip, the seconds searched for the loop and
@@ -1500,18 +1770,18 @@ CLIPS = [
     {'id': 'idle-shift', 'group': 'idle', 'beats': 8, 'mocap': {'clip': '140_06', 'seconds': (1, 29), 'bpm': REFERENCE_BPM, 'calm': 0.3}},
     {'id': 'idle-still', 'group': 'idle', 'beats': 8, 'mocap': {'clip': '140_07', 'seconds': (0.5, 10), 'bpm': REFERENCE_BPM, 'calm': 0.3}},
     # Nodding and two-stepping.
-    {'id': 'groove-nod', 'group': 'groove', 'beats': 4, 'keyed': 'nod', 'bpm': REFERENCE_BPM},
-    {'id': 'groove-two-step', 'group': 'groove', 'beats': 4, 'keyed': 'two-step', 'bpm': REFERENCE_BPM},
-    {'id': 'groove-bob-clap', 'group': 'groove', 'beats': 4, 'keyed': 'bob-clap', 'bpm': REFERENCE_BPM},
+    {'id': 'groove-nod', 'group': 'groove', 'beats': 4, 'keyed': 'club-nod', 'bpm': REFERENCE_BPM},
+    {'id': 'groove-two-step', 'group': 'groove', 'beats': 4, 'keyed': 'club-two-step', 'bpm': REFERENCE_BPM},
+    {'id': 'groove-bob-clap', 'group': 'groove', 'beats': 4, 'keyed': 'club-bob-clap', 'bpm': REFERENCE_BPM},
     # Full dancing.
-    {'id': 'dance-111', 'group': 'dance', 'beats': 8, 'mocap': {'clip': '111_05', 'seconds': (0.3, 7.5)}},
-    {'id': 'dance-113', 'group': 'dance', 'beats': 8, 'mocap': {'clip': '113_04', 'seconds': (0.3, 8.0)}},
-    {'id': 'dance-twist', 'group': 'dance', 'beats': 8, 'mocap': {'clip': '141_12', 'seconds': (0.2, 4.6)}},
-    {'id': 'dance-mickey', 'group': 'dance', 'beats': 8, 'mocap': {'clip': '120_05', 'seconds': (0.5, 11.0)}},
+    {'id': 'dance-bounce', 'group': 'dance', 'beats': 8, 'keyed': 'club-bounce', 'bpm': REFERENCE_BPM},
+    {'id': 'dance-point', 'group': 'dance', 'beats': 8, 'keyed': 'club-point', 'bpm': REFERENCE_BPM},
+    {'id': 'dance-twist', 'group': 'dance', 'beats': 8, 'keyed': 'club-twist', 'bpm': REFERENCE_BPM},
+    {'id': 'dance-sway-wave', 'group': 'dance', 'beats': 8, 'keyed': 'club-sway-wave', 'bpm': REFERENCE_BPM},
     # Jumping with hands up.
-    {'id': 'jump-hands-up', 'group': 'jump', 'beats': 4, 'keyed': 'jump-hands-up', 'bpm': REFERENCE_BPM},
-    {'id': 'jump-fist-pump', 'group': 'jump', 'beats': 4, 'keyed': 'fist-pump', 'bpm': REFERENCE_BPM},
-    {'id': 'jump-pogo', 'group': 'jump', 'beats': 4, 'keyed': 'pogo', 'bpm': REFERENCE_BPM},
+    {'id': 'jump-hands-up', 'group': 'jump', 'beats': 4, 'keyed': 'club-jump-hands-up', 'bpm': REFERENCE_BPM},
+    {'id': 'jump-fist-pump', 'group': 'jump', 'beats': 4, 'keyed': 'club-fist-pump', 'bpm': REFERENCE_BPM},
+    {'id': 'jump-pogo', 'group': 'jump', 'beats': 4, 'keyed': 'club-pogo', 'bpm': REFERENCE_BPM},
     # Reactions and Crowd Behaviour.
     {'id': 'boo', 'group': 'reaction', 'beats': 4, 'keyed': 'boo', 'bpm': REFERENCE_BPM},
     {'id': 'turn-away', 'group': 'reaction', 'beats': 4, 'keyed': 'turn-away', 'bpm': REFERENCE_BPM},
@@ -1563,8 +1833,7 @@ TIMED_GROUPS = ENERGY_GROUPS + ('moment',)
 STYLES = ('skank', 'footwork', 'stomp', 'conga')
 STYLE_GROUPS = ('groove', 'dance', 'jump')
 CMU_DESCRIPTIONS = {
-    '137_28': 'Normal Wait', '140_06': 'Idle', '140_07': 'Idle', '111_05': 'Dance', '113_04': 'Dance',
-    '141_12': 'Dance, Twist', '120_05': 'Mickey Dance', '07_01': 'walk',
+    '137_28': 'Normal Wait', '140_06': 'Idle', '140_07': 'Idle', '07_01': 'walk',
 }
 
 

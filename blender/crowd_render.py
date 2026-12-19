@@ -219,6 +219,11 @@ def render_all(folder, ref, parts, people, bodies, face_rgba, samples, seed):
     rng = np.random.default_rng(seed)
     meshes = dict(people)
     info = {b['id']: b for b in bodies}
+    # CROWD_RENDERS=hair,booth (bodies, hair, lineup, lods, booth) renders only those sheets, while working on them.
+    only = set(os.environ['CROWD_RENDERS'].split(',')) if os.environ.get('CROWD_RENDERS') else None
+
+    def wanted(sheet):
+        return only is None or sheet in only
 
     def face_image():
         image = bpy.data.images.new('face', cp.FACE_MAP, cp.FACE_MAP, alpha=True)
@@ -230,7 +235,7 @@ def render_all(folder, ref, parts, people, bodies, face_rgba, samples, seed):
         return image
 
     # Every body in every outfit it wears.
-    for body in bodies:
+    for body in bodies if wanted('bodies') else []:
         scene, camera = stage(samples, 1600, 900)
         image = face_image()
         count = len(body['outfits'])
@@ -241,7 +246,7 @@ def render_all(folder, ref, parts, people, bodies, face_rgba, samples, seed):
         shoot(scene, camera, os.path.join(folder, f'{body["id"]}.jpg'), (0.3, -4.6, 1.25), (0, 0, 0.88), 42)
 
     # Every hair style, head and shoulders, front and back, on bodies that have them all.
-    for name, pid, turn in (('hair', 'adult-04', 0), ('hair-back', 'adult-04', 180), ('hair-men', 'adult-07', 0)):
+    for name, pid, turn in (('hair', 'adult-04', 0), ('hair-back', 'adult-04', 180), ('hair-men', 'adult-07', 0)) if wanted('hair') else ():
         scene, camera = stage(samples, 1600, 640)
         image = face_image()
         body = info[pid]
@@ -252,38 +257,42 @@ def render_all(folder, ref, parts, people, bodies, face_rgba, samples, seed):
         shoot(scene, camera, os.path.join(folder, f'{name}.jpg'), (0, -3.4, 1.55), (0, 0, 1.42), 50)
 
     # The lineup at their own heights.
-    scene, camera = stage(samples, 2000, 800)
-    image = face_image()
-    for i, body in enumerate(bodies):
-        cut, style = body['outfits'][i % len(body['outfits'])], body['hair'][i % len(body['hair'])]
-        person(f'line-{body["id"]}', parts, meshes[body['id']], body, cut, style, Look(rng, body['age']), image, ((i - 7.5) * 0.62, 0, 0), scale=body['scale'])
-    shoot(scene, camera, os.path.join(folder, 'lineup.jpg'), (0, -12.5, 1.1), (0, 0, 0.9), 38)
+    if wanted('lineup'):
+        scene, camera = stage(samples, 2000, 800)
+        image = face_image()
+        for i, body in enumerate(bodies):
+            cut, style = body['outfits'][i % len(body['outfits'])], body['hair'][i % len(body['hair'])]
+            person(f'line-{body["id"]}', parts, meshes[body['id']], body, cut, style, Look(rng, body['age']), image, ((i - 7.5) * 0.62, 0, 0), scale=body['scale'])
+        shoot(scene, camera, os.path.join(folder, 'lineup.jpg'), (0, -12.5, 1.1), (0, 0, 0.9), 38)
 
     # Near and far levels of detail.
-    scene, camera = stage(samples, 1600, 900)
-    image = face_image()
-    for i, pid in enumerate(['adult-03', 'adult-10', 'older-02']):
-        body = info[pid]
-        look = Look(rng, body['age'])
-        for j, lod in enumerate(cp.LODS):
-            person(f'lod-{pid}-{lod}', parts, meshes[pid], body, body['outfits'][0], body['hair'][0], look, image, ((i * 2 + j - 2.5) * 0.7, 0, 0), lod=lod)
-    shoot(scene, camera, os.path.join(folder, 'lods.jpg'), (0, -5.2, 1.2), (0, 0, 0.88), 40)
+    if wanted('lods'):
+        scene, camera = stage(samples, 1600, 900)
+        image = face_image()
+        for i, pid in enumerate(['adult-03', 'adult-10', 'older-02']):
+            body = info[pid]
+            look = Look(rng, body['age'])
+            for j, lod in enumerate(cp.LODS):
+                person(f'lod-{pid}-{lod}', parts, meshes[pid], body, body['outfits'][0], body['hair'][0], look, image, ((i * 2 + j - 2.5) * 0.7, 0, 0), lod=lod)
+        shoot(scene, camera, os.path.join(folder, 'lods.jpg'), (0, -5.2, 1.2), (0, 0, 0.88), 40)
 
     # From the Booth: the DJ's eye about 1.4 m above a dance floor 0.9 m below the table.
-    scene, camera = stage(samples, 1600, 900)
-    image = face_image()
-    ids = [b['id'] for b in bodies]
-    order = rng.permutation(len(ids))
-    k = 0
-    for row in range(3):
-        for col in range(6):
-            pid = ids[order[k % len(ids)]]
-            k += 1
-            body = info[pid]
-            cut = body['outfits'][int(rng.integers(len(body['outfits'])))]
-            style = body['hair'][int(rng.integers(len(body['hair'])))]
-            x = (col - 2.5) * 0.72 + (0.2 if row % 2 else 0)
-            y = 1.6 + row * 0.9
-            person(f'booth-{k}', parts, meshes[pid], body, cut, style, Look(rng, body['age']), image, (x, y, 0), turn=float(rng.uniform(-20, 20)), scale=body['scale'])
-    shoot(scene, camera, os.path.join(folder, 'booth.jpg'), (0, -0.3, 2.3), (0, 3.2, 1.2), 32)
+    if wanted('booth'):
+        scene, camera = stage(samples, 1600, 900)
+        image = face_image()
+        ids = [b['id'] for b in bodies]
+        order = rng.permutation(len(ids))
+        k = 0
+        for row in range(3):
+            for col in range(6):
+                pid = ids[order[k % len(ids)]]
+                k += 1
+                body = info[pid]
+                cut = body['outfits'][int(rng.integers(len(body['outfits'])))]
+                style = body['hair'][int(rng.integers(len(body['hair'])))]
+                x = (col - 2.5) * 0.72 + (0.2 if row % 2 else 0)
+                y = 1.6 + row * 0.9
+                person(f'booth-{k}', parts, meshes[pid], body, cut, style, Look(rng, body['age']), image, (x, y, 0), turn=float(rng.uniform(-20, 20)), scale=body['scale'])
+        shoot(scene, camera, os.path.join(folder, 'booth.jpg'), (0, -0.3, 2.3), (0, 3.2, 1.2), 32)
+
     print('RENDERED', folder)

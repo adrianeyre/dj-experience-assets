@@ -51,7 +51,7 @@ node pipeline/build.mjs --app <path to the app repo> --version 4 [--renders] [--
 node pipeline/check.mjs
 ```
 
-`--renders` also renders the crowd into `docs/crowd/` (Cycles, a minute or two), and `--clip-renders` only its animations' turntables into `docs/crowd/animations/` (Workbench, seconds). `--replace` rebuilds a version that isn't on `main` yet.
+`--renders` also renders the crowd into `docs/crowd/` (Cycles, a minute or two), and `--clip-renders` only its animations' turntables into `docs/crowd/animations/` (Workbench, seconds). While working on the crowd, `blender/crowd.py`'s `--strip-renders <dir> --strip-clips <ids>` renders each clip's poses across its loop from the Booth's side (`STRIP_CROP=x0,x1,y0,y1` zooms in), and `CROWD_RENDERS=hair,booth` limits `--renders` to those sheets. `--replace` rebuilds a version that isn't on `main` yet.
 
 `models.json` lists every model: its builder, route, the gear manifest it's built from, and its budget. The build fails if a model is over budget.
 
@@ -71,6 +71,7 @@ node pipeline/check.mjs
 - **16 bodies**: 12 adults (a range of builds, heights and sexes), 2 children and 2 older adults, each a blend of the macro targets.
 - **One shared skeleton** of 29 bones: 26 that deform, and `prop-hand-l`, `prop-hand-r` and `prop-head` for phones, lighters and headphones. Every body is refitted to it, so one animation set drives them all; a body's natural height is in the manifest, and the app scales an instance by `scale` (height ÷ skeleton height).
 - **5 outfit cuts** (T-shirt, vest, shirt, hoodie, dress) and **6 hair styles** (crop, short, curly, bob, long, bun). Each body has 3–4 cuts and 4–6 styles: 273 combinations.
+- **Relaxed hands and hair that lies flush** (version 9): MakeHuman's splayed modelling hand is posed relaxed in every body's mesh, every finger weighted to the `fingers` bone, and hair thins to its edges with strands and crown-to-nape shading, so it doesn't read as a helmet.
 - **Two levels of detail**: near (4,000–6,000 triangles a person) and far (1,700–2,300; 600–800 until version 6). Each part is decimated once, on the reference body, and bound to its surface, so a part's topology is the same on every body.
 - **Tinting**: `COLOR_0` is a tint mask. RGB weigh the part's three slots (`tints` in the manifest: skin/hair/white for the body, top/bottoms/shoes for outfits, hair for hair) and A is a shade. The app fills the slots from the Venue's `clothes`, skin and hair palettes (grey hair for older guests). A 256² face map (brows, lips, eyes and shading, KTX2) is the skin material's occlusion texture. `shading` in the manifest gives the formulas.
 

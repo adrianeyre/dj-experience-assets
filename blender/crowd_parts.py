@@ -475,19 +475,27 @@ def hair_pieces(ref, style):
     top = smoothstep(0.02, 0.09, d[:, 2])
     behind = smoothstep(-0.02, 0.04, d[:, 1])
     noise = np.random.default_rng(len(style)).random(len(positions))
+    # Hair lies flush at the hairline, so no lip stands off the forehead (it
+    # read as the rim of a helmet), and thickens over the first 2.5 cm.
+    edge = smoothstep(0.0, 0.025, hairline)
+    crown = smoothstep(0.03, 0.11, d[:, 2]) * (1 - 0.5 * behind)
+    azimuth = np.abs(np.arctan2(d[:, 0], -d[:, 1]))
+    # Strands: shallow ridges running back from the hairline and down the
+    # sides, which catch the light as hair does rather than a smooth shell.
+    around = np.arctan2(d[:, 0], -d[:, 1])
+    strands = 0.5 + 0.5 * np.sin(around * 23.0 + 6.0 * d[:, 2])
     field = hairline
     if style == 'crop':
-        thickness = 0.006 * inside
-        shade = 0.92 - 0.12 * noise
+        thickness = 0.006 * edge + 0.003 * crown * edge
+        shade = 0.9 - 0.1 * noise
     elif style == 'short':
-        thickness = (0.008 + 0.01 * top) * inside
-        shade = 0.95 - 0.15 * noise * (1 - top)
+        thickness = (0.008 + 0.012 * top + 0.008 * crown) * edge
+        shade = 0.93 - 0.12 * noise * (1 - top) - 0.06 * strands
     elif style == 'curly':
-        thickness = (0.026 + 0.01 * top) * np.maximum(inside, 0.5)
-        shade = 0.85 + 0.15 * noise
+        thickness = (0.026 + 0.014 * top) * np.maximum(edge, 0.3) + 0.006 * noise
+        shade = 0.82 + 0.18 * noise
     elif style in ('bob', 'long'):
         drop = 0.1 if style == 'bob' else 0.26
-        azimuth = np.abs(np.arctan2(d[:, 0], -d[:, 1]))
         # Bob: to the jaw all round the back. Long: behind the ears, a rounded fall that narrows down the back.
         if style == 'bob':
             hangs = np.minimum.reduce([0.04 - d[:, 2], d[:, 2] + drop, (azimuth - 1.25) * 0.08, 0.15 - np.abs(d[:, 0])])
@@ -495,11 +503,17 @@ def hair_pieces(ref, style):
             width = 0.11 - 0.25 * np.clip(-d[:, 2] - 0.1, 0, None)
             hangs = np.minimum.reduce([0.04 - d[:, 2], d[:, 2] + drop - 8 * d[:, 0] ** 2, (azimuth - 1.7) * 0.08, width - np.abs(d[:, 0])])
         field = np.maximum(hairline, np.where(ref.zones(positions)['zone'] == 'arm', OUTSIDE, hangs))
-        thickness = np.where(hairline > 0, (0.007 + 0.01 * top) * np.maximum(inside, 0.4), 0.012) + 0.016 * smoothstep(-0.07, -0.15, d[:, 2])
-        shade = 0.9 + 0.1 * noise - 0.15 * smoothstep(-0.02, -drop, d[:, 2])
+        thickness = np.where(hairline > 0, (0.008 + 0.014 * top + 0.01 * crown) * np.maximum(edge, 0.08), 0.009) + 0.016 * smoothstep(-0.07, -0.15, d[:, 2])
+        thickness = thickness + 0.003 * strands
+        # The hanging hair thins to its edge too (at the temples and the hem), rather than ending in a lip.
+        thickness = thickness * np.maximum(smoothstep(0.0, 0.03, field), 0.06)
+        shade = 0.92 + 0.08 * noise - 0.1 * strands - 0.15 * smoothstep(-0.02, -drop, d[:, 2])
     elif style == 'bun':
-        thickness = 0.005 * inside
-        shade = 0.9 + 0.1 * noise
+        thickness = (0.005 + 0.004 * top) * edge
+        shade = 0.9 + 0.1 * noise - 0.06 * strands
+    # Shaded as light falls on a head of hair: brightest on the crown, darker
+    # under the sides and at the nape and the hairline, where it sits closest.
+    shade = shade * (0.72 + 0.28 * smoothstep(-0.06, 0.09, d[:, 2])) * (0.85 + 0.15 * edge)
     snapped, faces = cut_faces(tris, positions, field)
     moved = snapped + normals * thickness[:, None]
     if style in ('bob', 'long'):
@@ -512,7 +526,7 @@ def hair_pieces(ref, style):
         if style == 'bob':
             moved[:, :2] -= direction * (0.012 * smoothstep(-0.05, -0.1, snapped[:, 2] - c[2]))[:, None]
     head_weight = np.where(d[:, 2] > -0.06, 1.0, np.clip(1 + (d[:, 2] + 0.06) / 0.2, 0.2, 1))
-    pieces = [Piece(moved, faces, slot=0, shade=np.clip(shade, 0.55, 1), head_weight=head_weight)]
+    pieces = [Piece(moved, faces, slot=0, shade=np.clip(shade, 0.45, 1), head_weight=head_weight)]
     if style == 'bun':
         pieces.append(bun(c + np.array([0.0, 0.088, 0.055]), 0.045))
     return pieces

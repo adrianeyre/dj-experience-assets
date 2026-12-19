@@ -142,7 +142,7 @@ def morph(base, targets, spec):
                     offset += ws * wa * wm * ww * targets[f'universal-{sex}-{age}-{muscle}muscle-{weight}weight']
     positions = base.positions + offset
     ground = positions[base.joint_vertices['ground']].mean(axis=0)
-    return positions - np.array([0.0, 0.0, ground[2]])
+    return relax_hands(base, positions - np.array([0.0, 0.0, ground[2]]))
 
 
 def joints(base, positions):
@@ -270,6 +270,22 @@ def skin_weights(positions, body_vertices, triangles, skeleton, joint_positions,
     distance[:, head] = np.inf
     nearest = np.argmin(distance, axis=1)
     nearest[above_jaw(points, joint_positions)] = head
+    # Each hand by its own finger joints: every finger (not only the middle one,
+    # which the `fingers` bone runs along) on `fingers`, the thumb on `thumb`,
+    # the palm (wrist to each knuckle) on `hand`, so a curl closes the whole hand.
+    for s, sign in (('l', 1.0), ('r', -1.0)):
+        j = joint_positions
+        segments, owners = [], []
+        for f in range(1, 6):
+            segments.append((j[f'{s}-hand'], j[f'{s}-finger-{f}-1']))
+            owners.append(names.index(f'hand-{s}') if f != 1 else names.index(f'thumb-{s}'))
+            for k in range(1, 4):
+                segments.append((j[f'{s}-finger-{f}-{k}'], j[f'{s}-finger-{f}-{k + 1}']))
+                owners.append(names.index(f'thumb-{s}') if f == 1 else names.index(f'fingers-{s}'))
+        hand_bones = [names.index(f'{n}-{s}') for n in ('hand', 'fingers', 'thumb')]
+        in_hand = np.isin(nearest, hand_bones) & (np.sign(points[:, 0]) == sign)
+        d, _ = _segment_distance(points[in_hand], np.array([a for a, _ in segments]), np.array([b for _, b in segments]))
+        nearest[in_hand] = np.array(owners)[np.argmin(d, axis=1)]
     weights = np.zeros((len(positions), len(names)))
     weights[body_vertices, nearest] = 1
     order, starts, counts = neighbours(len(positions), triangles)
@@ -327,3 +343,97 @@ def refit(positions, weights, own, shared):
     _, t = _segment_distance(positions, heads, tails)
     moves = head_moves[None] + t[..., None] * (tail_moves - head_moves)[None]
     return positions + (weights[..., None] * moves).sum(axis=1)
+
+
+# ------------------------------------------------------------------- Hands.
+# MakeHuman's base hand is splayed flat, as for modelling: on a dancer it reads
+# as a claw. Each body's hands are posed relaxed in the mesh itself, before
+# the weights and the refit: the fingers drawn together and curled a little
+# at every joint, the thumb tucked towards the index finger, as a hand hangs
+# when it holds nothing. The skeleton's `fingers` and `thumb` bones still
+# curl them further.
+FINGER_CURL = {  # degrees at each joint (knuckle, middle, end), index to little finger, then the thumb
+    2: (16.0, 20.0, 8.0),
+    3: (20.0, 24.0, 9.0),
+    4: (24.0, 26.0, 10.0),
+    5: (28.0, 28.0, 10.0),
+    1: (5.0, 10.0, 8.0),
+}
+CLOSE_SPREAD = 0.65  # how much of each finger's spread from the middle finger is drawn in
+SQUEEZE = 0.3  # how much of the gap between each finger and the middle one closes
+
+
+def _rotation(axis, degrees):
+    axis = axis / np.linalg.norm(axis)
+    a = np.radians(degrees)
+    k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    return np.identity(3) + np.sin(a) * k + (1 - np.cos(a)) * (k @ k)
+
+
+def relax_hands(base, positions):
+    """The body's positions with both hands posed relaxed (see FINGER_CURL)."""
+    positions = positions.copy()
+    j = joints(base, positions)
+    body = base.group_vertices('body')
+    for s, sign in (('l', 1.0), ('r', -1.0)):
+        wrist = j[f'{s}-hand']
+        finger = {f: [j[f'{s}-finger-{f}-{k}'] for k in range(1, 5)] for f in range(1, 6)}
+        middle = finger[3][3] - finger[3][0]
+        middle /= np.linalg.norm(middle)
+        across = finger[5][0] - finger[2][0]  # index knuckle to little knuckle
+        palm = np.cross(across, middle) * sign
+        palm /= np.linalg.norm(palm)
+        # Segments, each with an affine pose x -> R (x - origin) + target: the palm's
+        # (wrist to each knuckle) stay put; each finger's three turn from the knuckle out.
+        heads, tails, poses, helper_moves = [], [], [], []
+        for f in range(1, 6):
+            heads.append(wrist)
+            tails.append(finger[f][0])
+            poses.append((np.identity(3), wrist, wrist))
+        for f in range(1, 6):
+            chain = finger[f]
+            direction = chain[-1] - chain[0]
+            direction /= np.linalg.norm(direction)
+            if f != 1:
+                # Drawn in towards the middle finger, about the palm normal.
+                aim = middle
+                share = CLOSE_SPREAD
+            else:
+                # The thumb turns in a little towards the index finger's knuckle.
+                aim = finger[2][0] - chain[0]
+                aim /= np.linalg.norm(aim)
+                share = 0.15
+            angle = np.degrees(np.arctan2(np.cross(direction, aim) @ palm, direction @ aim))
+            r_total = _rotation(palm, share * angle)
+            side_axis = across / np.linalg.norm(across)
+            at = chain[0] - SQUEEZE * ((chain[0] - finger[3][0]) @ side_axis) * side_axis if f != 1 else chain[0].copy()
+            moved_joints = [at.copy()]
+            for k in range(3):
+                bone = chain[k + 1] - chain[k]
+                r_total = _rotation(np.cross(r_total @ bone, palm), FINGER_CURL[f][k]) @ r_total
+                heads.append(chain[k])
+                tails.append(chain[k + 1])
+                poses.append((r_total.copy(), chain[k], at.copy()))
+                at = at + r_total @ bone
+                moved_joints.append(at.copy())
+            # The joint helpers move with their joints, so the skeleton's finger bones follow the curl.
+            for k in range(4):
+                helper = base.joint_vertices[f'{s}-finger-{f}-{k + 1}']
+                helper_moves.append((helper, moved_joints[k] - chain[k]))
+        heads, tails = np.array(heads), np.array(tails)
+        for helper, move in helper_moves:
+            positions[helper] += move
+        points = positions[body]
+        distance, _ = _segment_distance(points, heads, tails)
+        near = (distance.min(axis=1) < 0.05) & (np.sign(points[:, 0]) == sign)
+        idx = body[near]
+        p, distance = positions[idx], distance[near]
+        # Smooth weights over the nearest segments, so joints bend without creases.
+        nearest = distance.min(axis=1, keepdims=True)
+        w = np.exp(-((distance - nearest) / 0.004) ** 2)
+        w /= w.sum(axis=1, keepdims=True)
+        out = np.zeros_like(p)
+        for k, (r, origin, target) in enumerate(poses):
+            out += w[:, k:k + 1] * ((p - origin) @ r.T + target)
+        positions[idx] = out
+    return positions
