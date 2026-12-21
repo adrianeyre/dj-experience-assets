@@ -112,6 +112,5 @@ if (gallery) {
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     opener?.focus();
-    image.removeAttribute('src');
   });
 }

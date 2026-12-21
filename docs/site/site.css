@@ -296,7 +296,6 @@ canvas {
 .button-primary {
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: 0 8px 24px -10px var(--accent);
 }
 
 .button-primary:hover {
@@ -624,11 +623,14 @@ canvas {
 .hero-stage[aria-busy='true']::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  top: 50%;
+  left: 50%;
+  width: min(12rem, 50%);
+  height: 4px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat var(--surface-3);
   background-size: 50% 100%;
-  background-repeat: no-repeat;
   animation: sweep 1.2s var(--ease) infinite;
 }
 
@@ -1154,7 +1156,6 @@ select:hover {
 .model-option[aria-current='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .model-option-meta {

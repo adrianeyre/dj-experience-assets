@@ -234,9 +234,8 @@ function indexHtml(docs, all, manifests, siteVersion) {
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Asset version ${latest} · latest</p>
         <h1 id="hero-title">3D models for DJ&nbsp;Experience</h1>
-        <p class="lead">The decks, sampler and crowd of <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>, modelled in Blender from code and compressed for the web: Meshopt geometry and KTX2 textures. The game pins one version, and a published version never changes.</p>
+        <p class="lead">Asset version ${latest} holds the decks, sampler and crowd of <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>, modelled in Blender from code and compressed for the web: Meshopt geometry and KTX2 textures. The game pins one version, and a published version never changes.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="viewer.html">${icon('box')}Open the 3D viewer</a>
           <a class="button button-quiet" href="#models">Browse the models${icon('arrowRight')}</a>
@@ -294,7 +293,7 @@ ${items.length ? `
         <a class="icon-button" id="lightbox-full" target="_blank" rel="noopener" aria-label="Open the full-size render in a new tab">${icon('external')}</a>
         <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
       </header>
-      <img id="lightbox-image" alt="">
+      <img id="lightbox-image" src="${escape(items[0]?.src ?? '')}" alt="${escape(items[0]?.caption ?? '')}" width="${items[0]?.width ?? 1600}" height="${items[0]?.height ?? 900}" loading="lazy" decoding="async">
       <div class="lightbox-nav">
         <button type="button" class="button button-quiet button-sm" id="lightbox-prev">${icon('prev')}Previous</button>
         <button type="button" class="button button-quiet button-sm" id="lightbox-next">Next${icon('next')}</button>

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-21T19:56:05.516Z",
+        "reason": "Claude triage: false positive; .hero and .section have padding-block clamp(2.5rem..4.5rem) and table cells 0.85rem/1rem padding, verified in Playwright screenshots"
+      }
+    ]
+  }
+}
