@@ -2,228 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>3D model viewer</title>
-<style>
-  :root { color-scheme: light dark; --fg: #1d1c24; --bg: #f6f5f9; --muted: #5d5b6b; --surface: #ffffff; --line: #dcd9e5; --accent: #c4245b; --focus: #7a1238; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #ecebf2; --bg: #141319; --muted: #a3a1b2; --surface: #14131b; --line: #2f2d3b; --accent: #ff4f8b; --focus: #ffd1e1; } }
-  html { scroll-padding-bottom: 5rem; }
-  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-  p { color: var(--muted); }
-  a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-footer { position: sticky; bottom: 0; z-index: 1; padding: 0.375rem max(1rem, env(safe-area-inset-left)) max(0.375rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
-  @supports (backdrop-filter: blur(1px)) { .site-footer { background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(16px) saturate(1.3); } }
-  .site-footer-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 0.25rem; max-width: 72rem; margin: 0 auto; padding: 0; list-style: none; }
-  .site-footer-item { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.8rem; border-radius: 999px; color: inherit; text-decoration: none; transition: color 150ms ease, background-color 150ms ease; }
-  .site-footer-item svg { flex: none; color: var(--accent); }
-  .site-footer-item:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  .site-footer-version { font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: reduce) { .site-footer-item { transition: none; } }
-  body { height: 100dvh; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
-  .bar h1 { margin: 0 auto 0 0; font-size: 1.1rem; }
-  .bar label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); }
-  .bar select, .bar button { font: inherit; font-size: 0.875rem; min-height: 36px; padding: 0.25rem 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; color: var(--fg); background: var(--bg); }
-  .bar button { cursor: pointer; }
-  .crowd-only[hidden] { display: none; }
-  .stage { position: relative; flex: 1; min-height: 18rem; }
-  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-  .stage canvas:active { cursor: grabbing; }
-  .status { position: absolute; inset: auto 0 0 0; margin: 0; padding: 0.5rem 1rem; font-size: 0.8125rem; pointer-events: none; }
-  .help { position: absolute; top: 0.5rem; left: 1rem; margin: 0; font-size: 0.8125rem; pointer-events: none; }
-</style>
+<meta name="description" content="Turn, pan and zoom every DJ Experience 3D model.">
+<meta name="theme-color" content="#0b0a10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f6fa" media="(prefers-color-scheme: light)">
+<title>3D model viewer · DJ Experience assets</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20color%3D%22%23ff4f8b%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.5%22%20fill%3D%22currentColor%22%20opacity%3D%22.18%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.5%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.25%22%20opacity%3D%22.55%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%224%22%20fill%3D%22currentColor%22%2F%3E%3Cpath%20d%3D%22M16%204.5a11.5%2011.5%200%200%201%2011.5%2011.5%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="site/site.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="site/stage.js">
+<script type="module" src="site/viewer.js"></script>
 </head>
-<body>
-<header class="bar">
-  <h1>3D model viewer</h1>
-  <a href="./">All versions</a>
-  <label>Version <select id="version"><option value="1">1</option></select></label>
-  <label>Model <select id="model"></select></label>
-  <span class="crowd-only" hidden>
-    <label>Person <select id="body"></select></label>
-    <label>Outfit <select id="outfit"></select></label>
-    <label>Hair <select id="hair"></select></label>
-    <label>Detail <select id="lod"><option value="near">Near</option><option value="far">Far</option></select></label>
-  </span>
-  <label><input type="checkbox" id="spin"> Spin</label>
-  <button type="button" id="reset">Reset view</button>
+<body class="viewer-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="./"><svg class="brand-mark" aria-hidden="true" focusable="false" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="currentColor" opacity=".18"/><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".55"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 4.5a11.5 11.5 0 0 1 11.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>DJ Experience <small>assets</small></span></a>
+    <nav class="site-nav" aria-label="Site"><a href="./" aria-label="All assets"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span class="nav-label" aria-hidden="true">All assets</span></a><label class="version-picker"><span class="nav-label">Version</span><select id="version"><option value="1">v1 (latest)</option></select></label></nav>
+  </div>
 </header>
-<div class="stage" id="stage">
-  <p class="help">Drag to turn and tilt · right-drag or shift-drag to pan · scroll or pinch to zoom</p>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-</div>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+<main id="main" class="viewer">
+  <div class="stage-host viewer-stage" id="stage">
+    <div class="stage-toolbar" role="toolbar" aria-label="View">
+      <button type="button" class="icon-button" id="spin" aria-pressed="false" aria-keyshortcuts="S" title="Spin (S)"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span class="visually-hidden">Spin</span></button>
+      <button type="button" class="icon-button" id="wire" aria-pressed="false" aria-keyshortcuts="W" title="Wireframe (W)"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg><span class="visually-hidden">Wireframe</span></button>
+      <button type="button" class="icon-button" id="reset" aria-keyshortcuts="R" title="Reset the view (R)"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><span class="visually-hidden">Reset the view</span></button>
+      <button type="button" class="icon-button" id="shot" aria-keyshortcuts="C" title="Save a screenshot (C)"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span class="visually-hidden">Save a screenshot</span></button>
+      <button type="button" class="icon-button" id="full" aria-pressed="false" aria-keyshortcuts="F" title="Full screen (F)"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="visually-hidden">Full screen</span></button>
+    </div>
+    <div class="stage-loading" id="loading" hidden>
+      <p id="loading-text">Loading</p>
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="loading-bar"></div></div>
+    </div>
+    <div class="stage-error" id="error" role="alert" hidden>
+      <svg class="icon" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <p id="error-text"></p>
+      <button type="button" class="button button-quiet button-sm" id="retry">Try again</button>
+    </div>
+    <p class="stage-hint">Drag to turn · right-drag to pan · scroll to zoom</p>
+  </div>
 
-const $ = (id) => document.getElementById(id);
-const stage = $('stage');
-const status = (text) => { $('status').textContent = text; };
+  <aside class="panel" aria-label="Models and details">
+    <section class="panel-section" aria-labelledby="models-title">
+      <h2 class="panel-title" id="models-title">Models</h2>
+      <ul class="model-list" id="models" role="list"></ul>
+    </section>
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-stage.prepend(renderer.domElement);
-renderer.domElement.setAttribute('aria-label', 'The model; drag to turn, right-drag to pan, scroll to zoom');
-renderer.domElement.tabIndex = 0;
+    <section class="panel-section details" aria-labelledby="model-name">
+      <p class="eyebrow" id="model-kind"></p>
+      <h2 id="model-name">Loading…</h2>
+      <p class="details-summary" id="model-summary"></p>
+      <fieldset class="crowd-picker" id="crowd" hidden>
+        <legend>Person</legend>
+        <label class="field"><span>Who</span><select id="body"></select></label>
+        <div class="field-row">
+          <label class="field"><span>Outfit</span><select id="outfit"></select></label>
+          <label class="field"><span>Hair</span><select id="hair"></select></label>
+        </div>
+        <div class="field">
+          <span id="lod-label">Detail</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lod-label">
+            <label><input type="radio" name="lod" value="near" checked><span>Near</span></label>
+            <label><input type="radio" name="lod" value="far"><span>Far</span></label>
+          </div>
+        </div>
+      </fieldset>
+      <dl class="stats stats-compact" id="model-stats"></dl>
 
-const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(2, 4, 3);
-scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x444455, 0.6));
 
-const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 200);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.screenSpacePanning = true;
-controls.listenToKeyEvents(window);
+      <div class="details-files" id="model-files"></div>
+    </section>
 
-const ktx2 = new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/').detectSupport(renderer);
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2);
-
-const theme = () => {
-  scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor);
-};
-theme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-
-const resize = () => {
-  const { clientWidth: w, clientHeight: h } = stage;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / Math.max(h, 1);
-  camera.updateProjectionMatrix();
-};
-new ResizeObserver(resize).observe(stage);
-
-let manifest = null;
-let current = null;
-let token = 0;
-const cache = new Map();
-
-/** Frames the visible parts of the model. */
-function frame() {
-  if (!current) return;
-  current.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  current.traverseVisible((o) => { if (o.isMesh) box.expandByObject(o); });
-  if (box.isEmpty()) return;
-  const size = box.getSize(new THREE.Vector3());
-  const centre = box.getCenter(new THREE.Vector3());
-  const radius = size.length() / 2;
-  const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
-  camera.position.copy(centre).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(distance));
-  camera.near = distance / 100;
-  camera.far = distance * 100;
-  camera.updateProjectionMatrix();
-  controls.target.copy(centre);
-  controls.minDistance = radius * 0.2;
-  controls.maxDistance = distance * 6;
-  controls.update();
-}
-
-// The crowd's colours are a tint mask the app fills; here each part gets a plain colour.
-const TINTS = { body: 0xc68e6a, outfit: 0x3d6fb6, hair: 0x3a2618 };
-
-function showCrowd() {
-  const body = $('body').value;
-  const lod = $('lod').value;
-  const wanted = new Set([`${body}-body-${lod}`, `${body}-outfit-${$('outfit').value}-${lod}`, `${body}-hair-${$('hair').value}-${lod}`]);
-  current.traverse((o) => {
-    // Only the people's parts: their parents (the skeleton and the crowd's root) stay visible.
-    if (/^[a-z]+-\d+-(body|outfit|hair)-/.test(o.name)) o.visible = wanted.has(o.name);
-  });
-  frame();
-}
-
-function fillCrowd(keep) {
-  const crowd = manifest.models[$('model').value].crowd;
-  const person = crowd.bodies.find((b) => b.id === $('body').value) ?? crowd.bodies[0];
-  if (!keep) $('body').innerHTML = crowd.bodies.map((b) => `<option value="${b.id}">${b.id} (${b.sex}, ${b.build}, ${b.height.toFixed(2)} m)</option>`).join('');
-  $('body').value = person.id;
-  const outfit = $('outfit').value;
-  const hair = $('hair').value;
-  $('outfit').innerHTML = person.outfits.map((o) => `<option>${o}</option>`).join('');
-  $('hair').innerHTML = person.hair.map((h) => `<option>${h}</option>`).join('');
-  if (person.outfits.includes(outfit)) $('outfit').value = outfit;
-  if (person.hair.includes(hair)) $('hair').value = hair;
-}
-
-async function loadModel() {
-  const version = $('version').value;
-  const id = $('model').value;
-  const model = manifest.models[id];
-  history.replaceState(null, '', `#v${version}/${id}`);
-  const mine = ++token;
-  status(`Loading ${id} (${(model.bytes / 1e6).toFixed(2)} MB)…`);
-  const key = `v${version}/${model.url}`;
-  try {
-    if (!cache.has(key)) cache.set(key, loader.loadAsync(key));
-    const gltf = await cache.get(key);
-    if (mine !== token) return;
-    if (current) scene.remove(current);
-    current = gltf.scene;
-    scene.add(current);
-    document.querySelector('.crowd-only').hidden = !model.crowd;
-    if (model.crowd) {
-      current.traverse((o) => {
-        if (!o.isMesh || o.userData.tinted) return;
-        const part = /-(body|outfit|hair)-/.exec(o.name) ?? /-(body|outfit|hair)-/.exec(o.parent?.name ?? '');
-        o.material = o.material.clone();
-        o.material.vertexColors = false;
-        o.material.color.set(TINTS[part?.[1] ?? 'body']);
-        o.userData.tinted = true;
-      });
-      fillCrowd(false);
-      showCrowd();
-    } else {
-      frame();
-    }
-    status(`${id}: ${model.triangles.toLocaleString('en-GB')} triangles, ${(model.bytes / 1e6).toFixed(2)} MB, ${model.textures.length} textures${model.crowd ? ' · shown in its bind pose, one person at a time' : ''}`);
-  } catch (error) {
-    cache.delete(key);
-    if (mine === token) status(`Couldn't load ${id}: ${error.message}`);
-  }
-}
-
-async function loadVersion(want) {
-  const version = $('version').value;
-  manifest = await (await fetch(`v${version}/manifest.json`)).json();
-  const ids = Object.keys(manifest.models);
-  $('model').innerHTML = ids.map((id) => `<option>${id}</option>`).join('');
-  $('model').value = ids.includes(want) ? want : ids[0];
-  await loadModel();
-}
-
-$('version').addEventListener('change', () => loadVersion($('model').value));
-$('model').addEventListener('change', loadModel);
-$('body').addEventListener('change', () => { fillCrowd(true); showCrowd(); });
-for (const id of ['outfit', 'hair', 'lod']) $(id).addEventListener('change', showCrowd);
-$('reset').addEventListener('click', frame);
-$('spin').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
-
-const [, hashVersion, hashModel] = /^#v(\d+)\/(.+)$/.exec(location.hash) ?? [];
-if (hashVersion && [...$('version').options].some((o) => o.value === hashVersion)) $('version').value = hashVersion;
-resize();
-loadVersion(hashModel);
-
-renderer.setAnimationLoop(() => {
-  controls.update();
-  renderer.render(scene, camera);
-});
-</script>
+    <details class="panel-section shortcuts">
+      <summary><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>Mouse and keyboard</summary>
+      <dl><div><dt><kbd>Drag</kbd></dt><dd>Turn and tilt</dd></div><div><dt><kbd>Right-drag</kbd> or <kbd>Shift-drag</kbd></dt><dd>Pan</dd></div><div><dt><kbd>Scroll</kbd> or <kbd>pinch</kbd></dt><dd>Zoom</dd></div><div><dt><kbd>Arrow keys</kbd></dt><dd>Pan (on the model)</dd></div><div><dt><kbd>S</kbd></dt><dd>Spin</dd></div><div><dt><kbd>W</kbd></dt><dd>Wireframe</dd></div><div><dt><kbd>R</kbd></dt><dd>Reset the view</dd></div><div><dt><kbd>C</kbd></dt><dd>Save a screenshot</dd></div><div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div></dl>
+    </details>
+  </aside>
+  <p class="visually-hidden" id="live" role="status" aria-live="polite"></p>
+</main>
 <footer class="site-footer">
   <ul class="site-footer-list" aria-label="About this site">
-    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>Website design<span class="visually-hidden"> (source on GitHub, opens in a new tab)</span></span></a></li>
-    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets/releases" target="_blank" rel="noopener noreferrer" aria-label="Version 1.0.0, release notes on GitHub, opens in a new tab"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/></svg><span>Version <span class="site-footer-version">1.0.0</span></span></a></li>
+    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>Website design<span class="visually-hidden"> (source on GitHub, opens in a new tab)</span></span></a></li>
+    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets/releases" target="_blank" rel="noopener noreferrer" aria-label="Version 1.0.0, release notes on GitHub, opens in a new tab"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/></svg><span>Version <span class="site-footer-version">1.0.0</span></span></a></li>
   </ul>
 </footer>
 </body>

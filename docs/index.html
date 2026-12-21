@@ -2,50 +2,259 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="description" content="Compressed 3D models for DJ Experience: decks, a sampler and a rigged, animated crowd, with a 3D viewer.">
+<meta name="theme-color" content="#0b0a10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f6fa" media="(prefers-color-scheme: light)">
 <title>DJ Experience assets</title>
-<style>
-  :root { color-scheme: light dark; --fg: #1d1c24; --bg: #f6f5f9; --muted: #5d5b6b; --surface: #ffffff; --line: #dcd9e5; --accent: #c4245b; --focus: #7a1238; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #ecebf2; --bg: #141319; --muted: #a3a1b2; --surface: #14131b; --line: #2f2d3b; --accent: #ff4f8b; --focus: #ffd1e1; } }
-  html { scroll-padding-bottom: 5rem; }
-  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-  p { color: var(--muted); }
-  a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-footer { position: sticky; bottom: 0; z-index: 1; padding: 0.375rem max(1rem, env(safe-area-inset-left)) max(0.375rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
-  @supports (backdrop-filter: blur(1px)) { .site-footer { background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(16px) saturate(1.3); } }
-  .site-footer-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 0.25rem; max-width: 72rem; margin: 0 auto; padding: 0; list-style: none; }
-  .site-footer-item { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.8rem; border-radius: 999px; color: inherit; text-decoration: none; transition: color 150ms ease, background-color 150ms ease; }
-  .site-footer-item svg { flex: none; color: var(--accent); }
-  .site-footer-item:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  .site-footer-version { font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: reduce) { .site-footer-item { transition: none; } }
-  main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
-  td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20color%3D%22%23ff4f8b%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.5%22%20fill%3D%22currentColor%22%20opacity%3D%22.18%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.5%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.25%22%20opacity%3D%22.55%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%224%22%20fill%3D%22currentColor%22%2F%3E%3Cpath%20d%3D%22M16%204.5a11.5%2011.5%200%200%201%2011.5%2011.5%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="site/home.js"></script>
 </head>
-<body>
-<main>
-<h1>DJ Experience assets</h1>
-<p>Compressed 3D models (glTF with Meshopt geometry and KTX2 textures) for <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>. The game pins one version; a published version never changes.</p>
-<p><a href="viewer.html">Open the 3D viewer</a> to turn, pan and zoom every model.</p>
-<h2>Version 1</h2>
-<p><a href="v1/manifest.json">manifest.json</a></p>
-<table><thead><tr><th>Model</th><th>Triangles</th><th>Size</th><th>Textures</th><th><span class="visually-hidden">Viewer</span></th></tr></thead><tbody>
-<tr><td><a href="v1/models/flagship-digital-deck.glb">flagship-digital-deck</a></td><td>27,432</td><td>0.48 MB</td><td>8</td><td><a href="viewer.html#v1/flagship-digital-deck">View in 3D</a></td></tr>
-<tr><td><a href="v1/models/compact-digital-deck.glb">compact-digital-deck</a></td><td>27,432</td><td>0.47 MB</td><td>8</td><td><a href="viewer.html#v1/compact-digital-deck">View in 3D</a></td></tr>
-<tr><td><a href="v1/models/step-sampler.glb">step-sampler</a></td><td>26,712</td><td>0.41 MB</td><td>6</td><td><a href="viewer.html#v1/step-sampler">View in 3D</a></td></tr>
-<tr><td><a href="v1/models/crowd.glb">crowd</a></td><td>255,904</td><td>1.98 MB</td><td>1</td><td><a href="viewer.html#v1/crowd">View in 3D</a></td></tr>
-</tbody></table>
+<body class="home">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="./"><svg class="brand-mark" aria-hidden="true" focusable="false" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="currentColor" opacity=".18"/><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".55"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 4.5a11.5 11.5 0 0 1 11.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>DJ Experience <small>assets</small></span></a>
+    <nav class="site-nav" aria-label="Site"><a class="nav-section" href="#models">Models</a><a class="nav-section" href="#renders">Renders</a><a class="nav-section" href="#versions">Versions</a><a class="button button-primary button-sm" href="viewer.html"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>3D viewer</a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">3D models for DJ&nbsp;Experience</h1>
+        <p class="lead">Asset version 1 holds the decks, sampler and crowd of <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>, modelled in Blender from code and compressed for the web: Meshopt geometry and KTX2 textures. The game pins one version, and a published version never changes.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="viewer.html"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Open the 3D viewer</a>
+          <a class="button button-quiet" href="#models">Browse the models<svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>Models</dt><dd>4</dd></div>
+          <div class="stat"><dt>Triangles</dt><dd>337,480</dd></div>
+          <div class="stat"><dt>Download</dt><dd>4.78 MB</dd></div>
+          <div class="stat"><dt>People</dt><dd>16</dd></div>
+        </dl>
+      </div>
+      <figure class="hero-stage-card">
+        <div class="stage-host hero-stage" id="hero-stage" data-version="1" aria-busy="true">
+          <p class="stage-hint">Drag to turn · scroll to zoom</p>
+        </div>
+        <figcaption>
+          <div class="chips" role="group" aria-label="Model to preview"><button type="button" class="chip" data-preview="flagship-digital-deck" aria-pressed="true">Flagship digital deck</button><button type="button" class="chip" data-preview="compact-digital-deck" aria-pressed="false">Compact digital deck</button><button type="button" class="chip" data-preview="step-sampler" aria-pressed="false">Step sampler</button><button type="button" class="chip" data-preview="crowd" aria-pressed="false">Crowd</button></div>
+          <div class="hero-stage-foot"><span id="hero-caption" class="hero-caption" aria-live="polite"></span><a id="hero-open" class="hero-open" href="viewer.html#v1/flagship-digital-deck">Open in the viewer<svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="models" aria-labelledby="models-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="models-title">Models</h2>
+        <p>Version 1, as the game loads it. <a href="v1/manifest.json">manifest.json</a> lists every model's size, SHA-256 and named nodes.</p>
+      </div>
+      <ul class="model-grid" role="list">
+      <li class="model-card">
+        <div class="model-card-head"><h3>Flagship digital deck</h3><span class="tag">Deck</span></div>
+        <p>A digital deck built from its gear manifest: jog wheel, screen, transport and 30 named nodes the game drives.</p>
+        <dl class="model-card-stats">
+          <div><dt>Triangles</dt><dd class="num">27,432</dd></div>
+          <div><dt>Size</dt><dd class="num">481 kB</dd></div>
+          <div><dt>Textures</dt><dd class="num">8</dd></div>
+        </dl>
+        <div class="model-card-actions">
+          <a class="button button-primary button-sm" href="viewer.html#v1/flagship-digital-deck"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>View in 3D<span class="visually-hidden">: Flagship digital deck</span></a>
+          <a class="button button-quiet button-sm" href="v1/models/flagship-digital-deck.glb" download><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>GLB<span class="visually-hidden"> of Flagship digital deck, 481 kB</span></a>
+        </div>
+      </li>
+      <li class="model-card">
+        <div class="model-card-head"><h3>Compact digital deck</h3><span class="tag">Deck</span></div>
+        <p>A digital deck built from its gear manifest: jog wheel, screen, transport and 30 named nodes the game drives.</p>
+        <dl class="model-card-stats">
+          <div><dt>Triangles</dt><dd class="num">27,432</dd></div>
+          <div><dt>Size</dt><dd class="num">474 kB</dd></div>
+          <div><dt>Textures</dt><dd class="num">8</dd></div>
+        </dl>
+        <div class="model-card-actions">
+          <a class="button button-primary button-sm" href="viewer.html#v1/compact-digital-deck"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>View in 3D<span class="visually-hidden">: Compact digital deck</span></a>
+          <a class="button button-quiet button-sm" href="v1/models/compact-digital-deck.glb" download><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>GLB<span class="visually-hidden"> of Compact digital deck, 474 kB</span></a>
+        </div>
+      </li>
+      <li class="model-card">
+        <div class="model-card-head"><h3>Step sampler</h3><span class="tag">Sampler</span></div>
+        <p>A step sampler built from its gear manifest: a pad lattice, step LEDs and 37 named nodes the game drives.</p>
+        <dl class="model-card-stats">
+          <div><dt>Triangles</dt><dd class="num">26,712</dd></div>
+          <div><dt>Size</dt><dd class="num">414 kB</dd></div>
+          <div><dt>Textures</dt><dd class="num">6</dd></div>
+        </dl>
+        <div class="model-card-actions">
+          <a class="button button-primary button-sm" href="viewer.html#v1/step-sampler"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>View in 3D<span class="visually-hidden">: Step sampler</span></a>
+          <a class="button button-quiet button-sm" href="v1/models/step-sampler.glb" download><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>GLB<span class="visually-hidden"> of Step sampler, 414 kB</span></a>
+        </div>
+      </li>
+      <li class="model-card">
+        <div class="model-card-head"><h3>Crowd</h3><span class="tag">Crowd</span></div>
+        <p>16 rigged people on one shared skeleton, with 5 outfit cuts, 6 hair styles and two levels of detail, and 116 baked animation clips. Shown here one person at a time, in their bind pose, in plain colours in place of the tints the game fills in.</p>
+        <dl class="model-card-stats">
+          <div><dt>Triangles</dt><dd class="num">255,904</dd></div>
+          <div><dt>Size</dt><dd class="num">1.98 MB</dd></div>
+          <div><dt>Textures</dt><dd class="num">1</dd></div>
+        </dl>
+        <div class="model-card-actions">
+          <a class="button button-primary button-sm" href="viewer.html#v1/crowd"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>View in 3D<span class="visually-hidden">: Crowd</span></a>
+          <a class="button button-quiet button-sm" href="v1/models/crowd.glb" download><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>GLB<span class="visually-hidden"> of Crowd, 1.98 MB</span></a>
+        </div>
+      </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="renders" aria-labelledby="renders-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="renders-title">Crowd renders</h2>
+        <p>Review renders from the build: every person in every outfit under one lighting set-up, the hair and level-of-detail sheets, and a turntable of each animation clip across its loop.</p>
+      </div>
+      <div class="gallery-bar">
+        <div class="chips" role="group" aria-label="Show"><button type="button" class="chip" data-filter="all" aria-pressed="false">All <span class="num">71</span></button><button type="button" class="chip" data-filter="sheets" aria-pressed="true">Sheets <span class="num">6</span></button><button type="button" class="chip" data-filter="people" aria-pressed="false">People <span class="num">16</span></button><button type="button" class="chip" data-filter="animations" aria-pressed="false">Animations <span class="num">49</span></button></div>
+        <p id="renders-count" class="gallery-count" aria-live="polite"></p>
+      </div>
+      <ul class="render-grid" id="renders-grid" role="list">
+        <li data-group="sheets"><a href="crowd/lineup.jpg" data-caption="Every person in the crowd, side by side" data-width="2000" data-height="800"><img src="crowd/lineup.jpg" alt="Every person in the crowd, side by side" width="2000" height="800" loading="eager" decoding="async"><span class="render-caption">Every person in the crowd, side by side</span></a></li>
+        <li data-group="sheets"><a href="crowd/booth.jpg" data-caption="The crowd as the DJ sees it from the Booth" data-width="1600" data-height="900"><img src="crowd/booth.jpg" alt="The crowd as the DJ sees it from the Booth" width="1600" height="900" loading="eager" decoding="async"><span class="render-caption">The crowd as the DJ sees it from the Booth</span></a></li>
+        <li data-group="sheets"><a href="crowd/hair.jpg" data-caption="Every hair style" data-width="1600" data-height="640"><img src="crowd/hair.jpg" alt="Every hair style" width="1600" height="640" loading="eager" decoding="async"><span class="render-caption">Every hair style</span></a></li>
+        <li data-group="sheets"><a href="crowd/hair-men.jpg" data-caption="Hair styles on the men" data-width="1600" data-height="640"><img src="crowd/hair-men.jpg" alt="Hair styles on the men" width="1600" height="640" loading="eager" decoding="async"><span class="render-caption">Hair styles on the men</span></a></li>
+        <li data-group="sheets"><a href="crowd/hair-back.jpg" data-caption="Hair from behind" data-width="1600" data-height="640"><img src="crowd/hair-back.jpg" alt="Hair from behind" width="1600" height="640" loading="eager" decoding="async"><span class="render-caption">Hair from behind</span></a></li>
+        <li data-group="sheets"><a href="crowd/lods.jpg" data-caption="Near and far levels of detail" data-width="1600" data-height="900"><img src="crowd/lods.jpg" alt="Near and far levels of detail" width="1600" height="900" loading="eager" decoding="async"><span class="render-caption">Near and far levels of detail</span></a></li>
+        <li data-group="people"><a href="crowd/adult-01.jpg" data-caption="Adult 01: female, slim, 1.63 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-01.jpg" alt="Adult 01: female, slim, 1.63 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 01: female, slim, 1.63 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-02.jpg" data-caption="Adult 02: female, average, 1.66 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-02.jpg" alt="Adult 02: female, average, 1.66 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 02: female, average, 1.66 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-03.jpg" data-caption="Adult 03: female, curvy, 1.56 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-03.jpg" alt="Adult 03: female, curvy, 1.56 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 03: female, curvy, 1.56 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-04.jpg" data-caption="Adult 04: female, athletic, 1.69 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-04.jpg" alt="Adult 04: female, athletic, 1.69 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 04: female, athletic, 1.69 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-05.jpg" data-caption="Adult 05: female, petite, 1.57 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-05.jpg" alt="Adult 05: female, petite, 1.57 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 05: female, petite, 1.57 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-06.jpg" data-caption="Adult 06: female, tall, 1.74 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-06.jpg" alt="Adult 06: female, tall, 1.74 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 06: female, tall, 1.74 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-07.jpg" data-caption="Adult 07: male, slim, 1.74 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-07.jpg" alt="Adult 07: male, slim, 1.74 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 07: male, slim, 1.74 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-08.jpg" data-caption="Adult 08: male, average, 1.79 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-08.jpg" alt="Adult 08: male, average, 1.79 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 08: male, average, 1.79 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-09.jpg" data-caption="Adult 09: male, heavy, 1.73 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-09.jpg" alt="Adult 09: male, heavy, 1.73 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 09: male, heavy, 1.73 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-10.jpg" data-caption="Adult 10: male, muscular, 1.81 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-10.jpg" alt="Adult 10: male, muscular, 1.81 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 10: male, muscular, 1.81 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-11.jpg" data-caption="Adult 11: male, tall, 1.88 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-11.jpg" alt="Adult 11: male, tall, 1.88 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 11: male, tall, 1.88 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/adult-12.jpg" data-caption="Adult 12: male, stocky, 1.65 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/adult-12.jpg" alt="Adult 12: male, stocky, 1.65 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Adult 12: male, stocky, 1.65 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/child-01.jpg" data-caption="Child 01: female, child, 1.33 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/child-01.jpg" alt="Child 01: female, child, 1.33 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Child 01: female, child, 1.33 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/child-02.jpg" data-caption="Child 02: male, child, 1.33 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/child-02.jpg" alt="Child 02: male, child, 1.33 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Child 02: male, child, 1.33 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/older-01.jpg" data-caption="Older 01: female, older, 1.60 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/older-01.jpg" alt="Older 01: female, older, 1.60 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Older 01: female, older, 1.60 m, in every outfit</span></a></li>
+        <li data-group="people"><a href="crowd/older-02.jpg" data-caption="Older 02: male, older, 1.68 m, in every outfit" data-width="1600" data-height="900"><img src="crowd/older-02.jpg" alt="Older 02: male, older, 1.68 m, in every outfit" width="1600" height="900" loading="lazy" decoding="async"><span class="render-caption">Older 02: male, older, 1.68 m, in every outfit</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/boo.jpg" data-caption="Boo (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/boo.jpg" alt="Boo (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Boo (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/cheer.jpg" data-caption="Cheer (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/cheer.jpg" alt="Cheer (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Cheer (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/conga-dance-conga.jpg" data-caption="Conga dance conga (conga style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/conga-dance-conga.jpg" alt="Conga dance conga (conga style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Conga dance conga (conga style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/conga-groove-step-touch.jpg" data-caption="Conga groove step touch (conga style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/conga-groove-step-touch.jpg" alt="Conga groove step touch (conga style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Conga groove step touch (conga style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/conga-jump-hands-up.jpg" data-caption="Conga jump hands up (conga style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/conga-jump-hands-up.jpg" alt="Conga jump hands up (conga style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Conga jump hands up (conga style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/conga-jump-kick.jpg" data-caption="Conga jump kick (conga style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/conga-jump-kick.jpg" alt="Conga jump kick (conga style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Conga jump kick (conga style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/crowd-surf.jpg" data-caption="Crowd surf (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/crowd-surf.jpg" alt="Crowd surf (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Crowd surf (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-111.jpg" data-caption="Dance 111 (clip), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-111.jpg" alt="Dance 111 (clip), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance 111 (clip), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-113.jpg" data-caption="Dance 113 (clip), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-113.jpg" alt="Dance 113 (clip), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance 113 (clip), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-bounce.jpg" data-caption="Dance bounce (dance), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-bounce.jpg" alt="Dance bounce (dance), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance bounce (dance), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-mickey.jpg" data-caption="Dance mickey (clip), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-mickey.jpg" alt="Dance mickey (clip), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance mickey (clip), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-point.jpg" data-caption="Dance point (dance), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-point.jpg" alt="Dance point (dance), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance point (dance), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-sway-wave.jpg" data-caption="Dance sway wave (dance), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-sway-wave.jpg" alt="Dance sway wave (dance), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance sway wave (dance), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/dance-twist.jpg" data-caption="Dance twist (dance), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/dance-twist.jpg" alt="Dance twist (dance), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Dance twist (dance), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/footwork-dance-heel-toe.jpg" data-caption="Footwork dance heel toe (footwork style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/footwork-dance-heel-toe.jpg" alt="Footwork dance heel toe (footwork style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Footwork dance heel toe (footwork style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/footwork-groove-jack.jpg" data-caption="Footwork groove jack (footwork style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/footwork-groove-jack.jpg" alt="Footwork groove jack (footwork style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Footwork groove jack (footwork style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/footwork-jump-hands-up.jpg" data-caption="Footwork jump hands up (footwork style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/footwork-jump-hands-up.jpg" alt="Footwork jump hands up (footwork style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Footwork jump hands up (footwork style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/footwork-jump-skip.jpg" data-caption="Footwork jump skip (footwork style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/footwork-jump-skip.jpg" alt="Footwork jump skip (footwork style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Footwork jump skip (footwork style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/groove-bob-clap.jpg" data-caption="Groove bob clap (groove), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/groove-bob-clap.jpg" alt="Groove bob clap (groove), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Groove bob clap (groove), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/groove-nod.jpg" data-caption="Groove nod (groove), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/groove-nod.jpg" alt="Groove nod (groove), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Groove nod (groove), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/groove-two-step.jpg" data-caption="Groove two step (groove), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/groove-two-step.jpg" alt="Groove two step (groove), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Groove two step (groove), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/idle-shift.jpg" data-caption="Idle shift (idle), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/idle-shift.jpg" alt="Idle shift (idle), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Idle shift (idle), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/idle-still.jpg" data-caption="Idle still (idle), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/idle-still.jpg" alt="Idle still (idle), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Idle still (idle), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/idle-wait.jpg" data-caption="Idle wait (idle), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/idle-wait.jpg" alt="Idle wait (idle), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Idle wait (idle), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/jump-fist-pump.jpg" data-caption="Jump fist pump (jump), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/jump-fist-pump.jpg" alt="Jump fist pump (jump), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Jump fist pump (jump), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/jump-hands-up.jpg" data-caption="Jump hands up (jump), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/jump-hands-up.jpg" alt="Jump hands up (jump), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Jump hands up (jump), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/jump-pogo.jpg" data-caption="Jump pogo (jump), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/jump-pogo.jpg" alt="Jump pogo (jump), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Jump pogo (jump), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/lighter.jpg" data-caption="Lighter (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/lighter.jpg" alt="Lighter (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Lighter (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/look-aside.jpg" data-caption="Look aside (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/look-aside.jpg" alt="Look aside (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Look aside (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-clap.jpg" data-caption="Moment clap (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-clap.jpg" alt="Moment clap (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment clap (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-crouch.jpg" data-caption="Moment crouch (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-crouch.jpg" alt="Moment crouch (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment crouch (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-hands-up.jpg" data-caption="Moment hands up (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-hands-up.jpg" alt="Moment hands up (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment hands up (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-sway-lighter.jpg" data-caption="Moment sway lighter (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-sway-lighter.jpg" alt="Moment sway lighter (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment sway lighter (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-sway-phone.jpg" data-caption="Moment sway phone (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-sway-phone.jpg" alt="Moment sway phone (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment sway phone (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/moment-sway.jpg" data-caption="Moment sway (moment), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/moment-sway.jpg" alt="Moment sway (moment), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Moment sway (moment), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/murmur.jpg" data-caption="Murmur (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/murmur.jpg" alt="Murmur (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Murmur (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/phone.jpg" data-caption="Phone (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/phone.jpg" alt="Phone (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Phone (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/shout.jpg" data-caption="Shout (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/shout.jpg" alt="Shout (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Shout (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/skank-dance-skank.jpg" data-caption="Skank dance skank (skank style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/skank-dance-skank.jpg" alt="Skank dance skank (skank style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Skank dance skank (skank style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/skank-groove-nod.jpg" data-caption="Skank groove nod (skank style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/skank-groove-nod.jpg" alt="Skank groove nod (skank style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Skank groove nod (skank style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/skank-jump-gun-fingers.jpg" data-caption="Skank jump gun fingers (skank style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/skank-jump-gun-fingers.jpg" alt="Skank jump gun fingers (skank style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Skank jump gun fingers (skank style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/skank-jump-hands-up.jpg" data-caption="Skank jump hands up (skank style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/skank-jump-hands-up.jpg" alt="Skank jump hands up (skank style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Skank jump hands up (skank style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/stand-side.jpg" data-caption="Stand side (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/stand-side.jpg" alt="Stand side (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Stand side (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/stomp-dance-stomp.jpg" data-caption="Stomp dance stomp (stomp style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/stomp-dance-stomp.jpg" alt="Stomp dance stomp (stomp style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Stomp dance stomp (stomp style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/stomp-groove-nod.jpg" data-caption="Stomp groove nod (stomp style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/stomp-groove-nod.jpg" alt="Stomp groove nod (stomp style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Stomp groove nod (stomp style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/stomp-jump-fist-pump.jpg" data-caption="Stomp jump fist pump (stomp style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/stomp-jump-fist-pump.jpg" alt="Stomp jump fist pump (stomp style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Stomp jump fist pump (stomp style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/stomp-jump-hands-up.jpg" data-caption="Stomp jump hands up (stomp style), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/stomp-jump-hands-up.jpg" alt="Stomp jump hands up (stomp style), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Stomp jump hands up (stomp style), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/turn-away.jpg" data-caption="Turn away (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/turn-away.jpg" alt="Turn away (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Turn away (reaction), a turntable across its loop</span></a></li>
+        <li data-group="animations"><a href="crowd/animations/walk.jpg" data-caption="Walk (reaction), a turntable across its loop" data-width="2000" data-height="560"><img src="crowd/animations/walk.jpg" alt="Walk (reaction), a turntable across its loop" width="2000" height="560" loading="lazy" decoding="async"><span class="render-caption">Walk (reaction), a turntable across its loop</span></a></li>
+      </ul>
+    </div>
+  </section>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-frame">
+      <header class="lightbox-head">
+        <h2 id="lightbox-title"></h2>
+        <a class="icon-button" id="lightbox-full" target="_blank" rel="noopener" aria-label="Open the full-size render in a new tab"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+        <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </header>
+      <img id="lightbox-image" src="crowd/lineup.jpg" alt="Every person in the crowd, side by side" width="2000" height="800" loading="lazy" decoding="async">
+      <div class="lightbox-nav">
+        <button type="button" class="button button-quiet button-sm" id="lightbox-prev"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Previous</button>
+        <button type="button" class="button button-quiet button-sm" id="lightbox-next">Next<svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
+  <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pipeline-title">How they're made</h2>
+        <p>Every model is built from source by <a href="https://github.com/adrianeyre/dj-experience-assets">this repository</a>'s pipeline; nothing is modelled by hand, and source files never enter Git.</p>
+      </div>
+      <ol class="steps" role="list">
+        <li><h3>Model in Blender</h3><p>Procedural Blender Python builds each Deck and Sampler from its gear manifest in the app, every control where the manifest puts it. The crowd is built on MakeHuman's CC0 base mesh.</p></li>
+        <li><h3>Animate</h3><p>Motion capture and hand-keyed loops are retargeted onto one shared skeleton and baked into a bone animation texture.</p></li>
+        <li><h3>Compress</h3><p>glTF Transform quantises geometry and compresses it with Meshopt; Basis Universal turns textures into KTX2.</p></li>
+        <li><h3>Check and publish</h3><p>Budgets, SHA-256s, loop seams and foot slide are checked, then the version is committed here and served by GitHub Pages.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="versions" aria-labelledby="versions-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="versions-title">Versions</h2>
+        <p>Each version is a folder, <code>v&lt;n&gt;/</code>, with its manifest. Fixes and new models go in a new version, which the game takes by moving its pin.</p>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="versions-title" tabindex="0">
+        <table class="versions">
+          <thead><tr><th scope="col">Version</th><th scope="col">Models</th><th scope="col">Size</th><th scope="col">Manifest</th></tr></thead>
+          <tbody>
+        <tr>
+          <th scope="row"><span class="num">v1</span> <span class="tag tag-accent">Latest</span></th>
+          <td><a href="viewer.html#v1/flagship-digital-deck">Flagship digital deck</a>, <a href="viewer.html#v1/compact-digital-deck">Compact digital deck</a>, <a href="viewer.html#v1/step-sampler">Step sampler</a>, <a href="viewer.html#v1/crowd">Crowd</a></td>
+          <td class="num">4.78 MB</td>
+          <td><a href="v1/manifest.json">manifest.json</a></td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="site-footer">
   <ul class="site-footer-list" aria-label="About this site">
-    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>Website design<span class="visually-hidden"> (source on GitHub, opens in a new tab)</span></span></a></li>
-    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets/releases" target="_blank" rel="noopener noreferrer" aria-label="Version 1.0.0, release notes on GitHub, opens in a new tab"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/></svg><span>Version <span class="site-footer-version">1.0.0</span></span></a></li>
+    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>Website design<span class="visually-hidden"> (source on GitHub, opens in a new tab)</span></span></a></li>
+    <li><a class="site-footer-item" href="https://github.com/adrianeyre/dj-experience-assets/releases" target="_blank" rel="noopener noreferrer" aria-label="Version 1.0.0, release notes on GitHub, opens in a new tab"><svg class="icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/></svg><span>Version <span class="site-footer-version">1.0.0</span></span></a></li>
   </ul>
 </footer>
 </body>

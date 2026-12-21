@@ -31,7 +31,9 @@ The app pins one version (`ASSET_VERSION` in `apps/web/src/app/assets/manifest.t
 
 ## The site
 
-`docs/index.html` lists every version, and `docs/viewer.html` is a 3D viewer for every model: pick a version and model (the crowd one person at a time, with their outfit, hair and level of detail, in its bind pose with plain colours in place of the app's tints), then drag to turn and tilt, right-drag or shift-drag to pan, and scroll or pinch to zoom. It loads three.js 0.170 from jsDelivr. `pnpm site` (`pipeline/write-site.mjs`) writes both pages and `versions.json`; the build writes them too.
+`docs/index.html` is the site's front page: a live, draggable preview of the latest version's models, a card for each model, the crowd's renders from `docs/crowd/` (filterable, in a lightbox), how the models are made and every version. `docs/viewer.html` is a 3D viewer for every model of every version: pick a model (the crowd one person at a time, with their outfit, hair and level of detail, in its bind pose with plain colours in place of the app's tints), then drag to turn and tilt, right-drag or shift-drag to pan, and scroll or pinch to zoom, with spin, wireframe, reset, screenshot and full-screen controls (keys S, W, R, C and F). Its address keeps the view (`viewer.html#v1/crowd/adult-05`). Both follow DJ Experience's own look, in dark and light.
+
+The pages' styles and scripts are static files in `docs/site/` (`site.css`; `stage.js`, the shared three.js stage; `viewer.js`; `home.js`; `models.js`), and they load three.js 0.170 from jsDelivr. `pnpm site` (`pipeline/write-site.mjs`, also run by the build and by each release) writes the two pages' HTML from the manifests, and `versions.json`.
 
 Both pages have a sticky footer with **Website design** (this repository) and the site's **version** (its GitHub releases), like the app's footer. The site's version is `package.json`'s, separate from the asset versions.
 

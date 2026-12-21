@@ -1,9 +1,14 @@
-// The published site in `docs/` (GitHub Pages serves it): the version folders
-// and an index page listing them, with a sticky footer that links to the
-// repository ("Website design") and shows the site's version (package.json's,
-// which semantic-release sets on every release).
+// The published site in `docs/` (GitHub Pages serves it): the version folders,
+// an index page (a live preview, the latest version's models, the crowd's
+// renders and every version) and a 3D viewer. Both pages share a sticky
+// footer that links to the repository ("Website design") and shows the site's
+// version (package.json's, which semantic-release sets on every release).
+//
+// The pages' styles and scripts are static files in `docs/site/`; this writes
+// only the HTML, from the manifests.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { describe, formatBytes, formatCount, humanize } from '../docs/site/models.js';
 
 /** The repository the footer's "Website design" link and version point to. */
 export const REPOSITORY = 'https://github.com/adrianeyre/dj-experience-assets';
@@ -39,8 +44,26 @@ const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;',
 const ICONS = {
   design: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
   version: '<path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  spin: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  reset: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',
+  wire: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  full: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  prev: '<path d="m15 18-6-6 6-6"/>',
+  next: '<path d="m9 18 6-6-6-6"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  keyboard: '<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
 };
-const icon = (name) => `<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+const icon = (name, size = 18) => `<svg class="icon" aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+// The brand mark: a record, as DJ Experience's.
+const BRAND_MARK = '<svg class="brand-mark" aria-hidden="true" focusable="false" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="currentColor" opacity=".18"/><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".55"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M16 4.5a11.5 11.5 0 0 1 11.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /** The footer: "Website design" (the repository) and the site's version (its release notes). */
 export function footerHtml(version) {
@@ -53,279 +76,345 @@ export function footerHtml(version) {
 </footer>`;
 }
 
-// The styles both pages share: the theme, the layout and the sticky footer.
-const BASE_STYLE = `  :root { color-scheme: light dark; --fg: #1d1c24; --bg: #f6f5f9; --muted: #5d5b6b; --surface: #ffffff; --line: #dcd9e5; --accent: #c4245b; --focus: #7a1238; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #ecebf2; --bg: #141319; --muted: #a3a1b2; --surface: #14131b; --line: #2f2d3b; --accent: #ff4f8b; --focus: #ffd1e1; } }
-  html { scroll-padding-bottom: 5rem; }
-  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-  p { color: var(--muted); }
-  a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-footer { position: sticky; bottom: 0; z-index: 1; padding: 0.375rem max(1rem, env(safe-area-inset-left)) max(0.375rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
-  @supports (backdrop-filter: blur(1px)) { .site-footer { background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(16px) saturate(1.3); } }
-  .site-footer-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 0.25rem; max-width: 72rem; margin: 0 auto; padding: 0; list-style: none; }
-  .site-footer-item { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.8rem; border-radius: 999px; color: inherit; text-decoration: none; transition: color 150ms ease, background-color 150ms ease; }
-  .site-footer-item svg { flex: none; color: var(--accent); }
-  .site-footer-item:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  .site-footer-version { font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: reduce) { .site-footer-item { transition: none; } }`;
+// three.js for the stage, pinned, from jsDelivr (docs/site/stage.js says the same).
+const THREE = 'https://cdn.jsdelivr.net/npm/three@0.170.0';
+const IMPORT_MAP = `<script type="importmap">${JSON.stringify({ imports: { three: `${THREE}/build/three.module.js`, 'three/addons/': `${THREE}/examples/jsm/` } })}</script>`;
 
-const page = ({ title, style, body, version, head = '' }) => `<!doctype html>
+const page = ({ title, description, bodyClass, head = '', body, version }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>${title}</title>
-<style>
-${BASE_STYLE}
-${style}
-</style>
+<meta name="description" content="${escape(description)}">
+<meta name="theme-color" content="#0b0a10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f6fa" media="(prefers-color-scheme: light)">
+<title>${escape(title)}</title>
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(BRAND_MARK.replace('class="brand-mark" aria-hidden="true" focusable="false" ', 'xmlns="http://www.w3.org/2000/svg" color="#ff4f8b" '))}">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="site/site.css">
 ${head}</head>
-<body>
+<body class="${bodyClass}">
+<a class="skip-link" href="#main">Skip to content</a>
 ${body}
 ${footerHtml(version)}
 </body>
 </html>
 `;
 
+const header = (nav) => `<header class="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href="./">${BRAND_MARK}<span>DJ Experience <small>assets</small></span></a>
+    <nav class="site-nav" aria-label="Site">${nav}</nav>
+  </div>
+</header>`;
+
+/** A JPEG's size in pixels, from its start-of-frame marker. */
+function jpegSize(file) {
+  const bytes = readFileSync(file);
+  let at = 2;
+  while (at < bytes.length) {
+    const marker = bytes[at + 1];
+    const length = bytes.readUInt16BE(at + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { width: bytes.readUInt16BE(at + 7), height: bytes.readUInt16BE(at + 5) };
+    at += 2 + length;
+  }
+  return { width: 1600, height: 900 };
+}
+
+// The crowd's review sheets (`--renders`), with what each shows.
+const SHEETS = {
+  lineup: 'Every person in the crowd, side by side',
+  booth: 'The crowd as the DJ sees it from the Booth',
+  hair: 'Every hair style',
+  'hair-men': 'Hair styles on the men',
+  'hair-back': 'Hair from behind',
+  lods: 'Near and far levels of detail',
+};
+
+/** The crowd's renders in docs/crowd/: the review sheets, each person in their outfits, and each clip's turntable. */
+function renders(docs, crowd) {
+  const folder = join(docs, 'crowd');
+  if (!existsSync(folder)) return [];
+  const jpgs = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.jpg')).sort() : []);
+  const items = [];
+  for (const name of jpgs(folder)) {
+    const id = basename(name, '.jpg');
+    const person = crowd?.bodies.find((b) => b.id === id);
+    const group = SHEETS[id] ? 'sheets' : 'people';
+    const caption = SHEETS[id] ?? (person ? `${humanize(id)}: ${person.sex}, ${person.build}, ${person.height.toFixed(2)} m, in every outfit` : `${humanize(id)} in every outfit`);
+    items.push({ group, src: `crowd/${name}`, caption, ...jpegSize(join(folder, name)) });
+  }
+  const order = Object.keys(SHEETS);
+  items.sort((a, b) => (a.group === b.group ? (a.group === 'sheets' ? order.indexOf(basename(a.src, '.jpg')) - order.indexOf(basename(b.src, '.jpg')) : a.src.localeCompare(b.src)) : a.group === 'sheets' ? -1 : 1));
+  for (const name of jpgs(join(folder, 'animations'))) {
+    const id = basename(name, '.jpg');
+    const clip = crowd?.animations?.clips[id];
+    const where = clip?.style ? `${humanize(clip.style)} style` : clip?.group ? humanize(clip.group) : 'clip';
+    items.push({ group: 'animations', src: `crowd/animations/${name}`, caption: `${humanize(id)} (${where.toLowerCase()}), a turntable across its loop`, ...jpegSize(join(folder, 'animations', name)) });
+  }
+  return items;
+}
+
 /** Writes `versions.json`, `index.html` and `viewer.html`. */
 export function writeIndex(docs, version = siteVersion(docs)) {
   const all = versions(docs);
   writeFileSync(join(docs, 'versions.json'), `${JSON.stringify({ latest: all.at(-1), versions: all }, null, 2)}\n`);
-  const sections = all
-    .toReversed()
-    .map((version) => {
-      const manifest = JSON.parse(readFileSync(join(docs, `v${version}`, 'manifest.json'), 'utf8'));
-      const rows = Object.entries(manifest.models)
-        .map(([id, model]) => `<tr><td><a href="v${version}/${escape(model.url)}">${escape(id)}</a></td><td>${model.triangles.toLocaleString('en-GB')}</td><td>${(model.bytes / 1e6).toFixed(2)} MB</td><td>${model.textures.length}</td><td><a href="viewer.html#v${version}/${escape(id)}">View in 3D</a></td></tr>`)
-        .join('\n');
-      return `<h2>Version ${version}</h2>\n<p><a href="v${version}/manifest.json">manifest.json</a></p>\n<table><thead><tr><th>Model</th><th>Triangles</th><th>Size</th><th>Textures</th><th><span class="visually-hidden">Viewer</span></th></tr></thead><tbody>\n${rows}\n</tbody></table>`;
-    })
-    .join('\n');
-  writeFileSync(
-    join(docs, 'index.html'),
-    page({
-      title: 'DJ Experience assets',
-      version,
-      style: `  main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
-  td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }`,
-      body: `<main>
-<h1>DJ Experience assets</h1>
-<p>Compressed 3D models (glTF with Meshopt geometry and KTX2 textures) for <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>. The game pins one version; a published version never changes.</p>
-<p><a href="viewer.html">Open the 3D viewer</a> to turn, pan and zoom every model.</p>
-${sections}
-</main>`,
-    }),
-  );
+  const manifests = new Map(all.map((v) => [v, JSON.parse(readFileSync(join(docs, `v${v}`, 'manifest.json'), 'utf8'))]));
+  writeFileSync(join(docs, 'index.html'), indexHtml(docs, all, manifests, version));
   writeFileSync(join(docs, 'viewer.html'), viewerHtml(all, version));
 }
 
-// three.js for the viewer, pinned, from jsDelivr.
-const THREE = 'https://cdn.jsdelivr.net/npm/three@0.170.0';
+function indexHtml(docs, all, manifests, siteVersion) {
+  const latest = all.at(-1);
+  const manifest = manifests.get(latest);
+  const models = Object.entries(manifest.models);
+  const crowd = models.find(([, m]) => m.crowd)?.[1].crowd;
+  const triangles = models.reduce((sum, [, m]) => sum + m.triangles, 0);
+  const bytes = models.reduce((sum, [, m]) => sum + m.bytes + (m.crowd?.animations?.bytes ?? 0), 0);
+  const featured = models.find(([id]) => /deck/.test(id))?.[0] ?? models[0][0];
+
+  const cards = models
+    .map(([id, model]) => {
+      const { kind, summary } = describe(id, model);
+      return `<li class="model-card">
+        <div class="model-card-head"><h3>${escape(humanize(id))}</h3><span class="tag">${escape(kind)}</span></div>
+        <p>${escape(summary)}</p>
+        <dl class="model-card-stats">
+          <div><dt>Triangles</dt><dd class="num">${formatCount(model.triangles)}</dd></div>
+          <div><dt>Size</dt><dd class="num">${formatBytes(model.bytes)}</dd></div>
+          <div><dt>Textures</dt><dd class="num">${model.textures.length}</dd></div>
+        </dl>
+        <div class="model-card-actions">
+          <a class="button button-primary button-sm" href="viewer.html#v${latest}/${escape(id)}">${icon('box')}View in 3D<span class="visually-hidden">: ${escape(humanize(id))}</span></a>
+          <a class="button button-quiet button-sm" href="v${latest}/${escape(model.url)}" download>${icon('download')}GLB<span class="visually-hidden"> of ${escape(humanize(id))}, ${formatBytes(model.bytes)}</span></a>
+        </div>
+      </li>`;
+    })
+    .join('\n      ');
+
+  const items = renders(docs, crowd);
+  const counts = { all: items.length, sheets: 0, people: 0, animations: 0 };
+  for (const item of items) counts[item.group] += 1;
+  const filters = [['all', 'All'], ['sheets', 'Sheets'], ['people', 'People'], ['animations', 'Animations']]
+    .filter(([key]) => counts[key] > 0)
+    .map(([key, label]) => `<button type="button" class="chip" data-filter="${key}" aria-pressed="${key === 'sheets'}">${label} <span class="num">${counts[key]}</span></button>`)
+    .join('');
+  const gallery = items
+    .map((item, i) => `<li data-group="${item.group}"><a href="${escape(item.src)}" data-caption="${escape(item.caption)}" data-width="${item.width}" data-height="${item.height}"><img src="${escape(item.src)}" alt="${escape(item.caption)}" width="${item.width}" height="${item.height}" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async"><span class="render-caption">${escape(item.caption)}</span></a></li>`)
+    .join('\n        ');
+
+  const versionRows = all
+    .toReversed()
+    .map((v) => {
+      const m = manifests.get(v);
+      const entries = Object.entries(m.models);
+      const size = entries.reduce((sum, [, model]) => sum + model.bytes + (model.crowd?.animations?.bytes ?? 0), 0);
+      return `<tr>
+          <th scope="row"><span class="num">v${v}</span>${v === latest ? ' <span class="tag tag-accent">Latest</span>' : ''}</th>
+          <td>${entries.map(([id]) => `<a href="viewer.html#v${v}/${escape(id)}">${escape(humanize(id))}</a>`).join(', ')}</td>
+          <td class="num">${formatBytes(size)}</td>
+          <td><a href="v${v}/manifest.json">manifest.json</a></td>
+        </tr>`;
+    })
+    .join('\n        ');
+
+  const previewChoices = models
+    .map(([id]) => `<button type="button" class="chip" data-preview="${escape(id)}" aria-pressed="${id === featured}">${escape(humanize(id))}</button>`)
+    .join('');
+
+  return page({
+    title: 'DJ Experience assets',
+    description: 'Compressed 3D models for DJ Experience: decks, a sampler and a rigged, animated crowd, with a 3D viewer.',
+    bodyClass: 'home',
+    version: siteVersion,
+    head: `${IMPORT_MAP}\n<script type="module" src="site/home.js"></script>\n`,
+    body: `${header(`<a class="nav-section" href="#models">Models</a><a class="nav-section" href="#renders">Renders</a><a class="nav-section" href="#versions">Versions</a><a class="button button-primary button-sm" href="viewer.html">${icon('box')}3D viewer</a>`)}
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">3D models for DJ&nbsp;Experience</h1>
+        <p class="lead">Asset version ${latest} holds the decks, sampler and crowd of <a href="https://dj-experience.adrianeyre.co.uk">DJ Experience</a>, modelled in Blender from code and compressed for the web: Meshopt geometry and KTX2 textures. The game pins one version, and a published version never changes.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="viewer.html">${icon('box')}Open the 3D viewer</a>
+          <a class="button button-quiet" href="#models">Browse the models${icon('arrowRight')}</a>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>Models</dt><dd>${models.length}</dd></div>
+          <div class="stat"><dt>Triangles</dt><dd>${formatCount(triangles)}</dd></div>
+          <div class="stat"><dt>Download</dt><dd>${formatBytes(bytes)}</dd></div>
+          ${crowd ? `<div class="stat"><dt>People</dt><dd>${crowd.bodies.length}</dd></div>` : ''}
+        </dl>
+      </div>
+      <figure class="hero-stage-card">
+        <div class="stage-host hero-stage" id="hero-stage" data-version="${latest}" aria-busy="true">
+          <p class="stage-hint">Drag to turn · scroll to zoom</p>
+        </div>
+        <figcaption>
+          <div class="chips" role="group" aria-label="Model to preview">${previewChoices}</div>
+          <div class="hero-stage-foot"><span id="hero-caption" class="hero-caption" aria-live="polite"></span><a id="hero-open" class="hero-open" href="viewer.html#v${latest}/${escape(featured)}">Open in the viewer${icon('arrowRight')}</a></div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="models" aria-labelledby="models-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="models-title">Models</h2>
+        <p>Version ${latest}, as the game loads it. <a href="v${latest}/manifest.json">manifest.json</a> lists every model's size, SHA-256 and named nodes.</p>
+      </div>
+      <ul class="model-grid" role="list">
+      ${cards}
+      </ul>
+    </div>
+  </section>
+${items.length ? `
+  <section class="section" id="renders" aria-labelledby="renders-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="renders-title">Crowd renders</h2>
+        <p>Review renders from the build: every person in every outfit under one lighting set-up, the hair and level-of-detail sheets, and a turntable of each animation clip across its loop.</p>
+      </div>
+      <div class="gallery-bar">
+        <div class="chips" role="group" aria-label="Show">${filters}</div>
+        <p id="renders-count" class="gallery-count" aria-live="polite"></p>
+      </div>
+      <ul class="render-grid" id="renders-grid" role="list">
+        ${gallery}
+      </ul>
+    </div>
+  </section>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-frame">
+      <header class="lightbox-head">
+        <h2 id="lightbox-title"></h2>
+        <a class="icon-button" id="lightbox-full" target="_blank" rel="noopener" aria-label="Open the full-size render in a new tab">${icon('external')}</a>
+        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
+      </header>
+      <img id="lightbox-image" src="${escape(items[0]?.src ?? '')}" alt="${escape(items[0]?.caption ?? '')}" width="${items[0]?.width ?? 1600}" height="${items[0]?.height ?? 900}" loading="lazy" decoding="async">
+      <div class="lightbox-nav">
+        <button type="button" class="button button-quiet button-sm" id="lightbox-prev">${icon('prev')}Previous</button>
+        <button type="button" class="button button-quiet button-sm" id="lightbox-next">Next${icon('next')}</button>
+      </div>
+    </div>
+  </dialog>` : ''}
+
+  <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pipeline-title">How they're made</h2>
+        <p>Every model is built from source by <a href="${REPOSITORY}">this repository</a>'s pipeline; nothing is modelled by hand, and source files never enter Git.</p>
+      </div>
+      <ol class="steps" role="list">
+        <li><h3>Model in Blender</h3><p>Procedural Blender Python builds each Deck and Sampler from its gear manifest in the app, every control where the manifest puts it. The crowd is built on MakeHuman's CC0 base mesh.</p></li>
+        <li><h3>Animate</h3><p>Motion capture and hand-keyed loops are retargeted onto one shared skeleton and baked into a bone animation texture.</p></li>
+        <li><h3>Compress</h3><p>glTF Transform quantises geometry and compresses it with Meshopt; Basis Universal turns textures into KTX2.</p></li>
+        <li><h3>Check and publish</h3><p>Budgets, SHA-256s, loop seams and foot slide are checked, then the version is committed here and served by GitHub Pages.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="versions" aria-labelledby="versions-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="versions-title">Versions</h2>
+        <p>Each version is a folder, <code>v&lt;n&gt;/</code>, with its manifest. Fixes and new models go in a new version, which the game takes by moving its pin.</p>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="versions-title" tabindex="0">
+        <table class="versions">
+          <thead><tr><th scope="col">Version</th><th scope="col">Models</th><th scope="col">Size</th><th scope="col">Manifest</th></tr></thead>
+          <tbody>
+        ${versionRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>`,
+  });
+}
 
 /** The 3D viewer: every model of every version, turned, panned and zoomed with the mouse. */
-export function viewerHtml(all, version) {
+export function viewerHtml(all, siteVersion) {
+  const latest = all.at(-1);
+  const shortcuts = [
+    ['Drag', 'Turn and tilt'],
+    ['Right-drag or Shift-drag', 'Pan'],
+    ['Scroll or pinch', 'Zoom'],
+    ['Arrow keys', 'Pan (on the model)'],
+    ['S', 'Spin'],
+    ['W', 'Wireframe'],
+    ['R', 'Reset the view'],
+    ['C', 'Save a screenshot'],
+    ['F', 'Full screen'],
+  ];
   return page({
-    title: '3D model viewer',
-    version,
-    head: `<script type="importmap">${JSON.stringify({ imports: { three: `${THREE}/build/three.module.js`, 'three/addons/': `${THREE}/examples/jsm/` } })}</script>\n`,
-    style: `  body { height: 100dvh; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
-  .bar h1 { margin: 0 auto 0 0; font-size: 1.1rem; }
-  .bar label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); }
-  .bar select, .bar button { font: inherit; font-size: 0.875rem; min-height: 36px; padding: 0.25rem 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; color: var(--fg); background: var(--bg); }
-  .bar button { cursor: pointer; }
-  .crowd-only[hidden] { display: none; }
-  .stage { position: relative; flex: 1; min-height: 18rem; }
-  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-  .stage canvas:active { cursor: grabbing; }
-  .status { position: absolute; inset: auto 0 0 0; margin: 0; padding: 0.5rem 1rem; font-size: 0.8125rem; pointer-events: none; }
-  .help { position: absolute; top: 0.5rem; left: 1rem; margin: 0; font-size: 0.8125rem; pointer-events: none; }`,
-    body: `<header class="bar">
-  <h1>3D model viewer</h1>
-  <a href="./">All versions</a>
-  <label>Version <select id="version">${all.toReversed().map((v) => `<option value="${v}">${v}</option>`).join('')}</select></label>
-  <label>Model <select id="model"></select></label>
-  <span class="crowd-only" hidden>
-    <label>Person <select id="body"></select></label>
-    <label>Outfit <select id="outfit"></select></label>
-    <label>Hair <select id="hair"></select></label>
-    <label>Detail <select id="lod"><option value="near">Near</option><option value="far">Far</option></select></label>
-  </span>
-  <label><input type="checkbox" id="spin"> Spin</label>
-  <button type="button" id="reset">Reset view</button>
-</header>
-<div class="stage" id="stage">
-  <p class="help">Drag to turn and tilt · right-drag or shift-drag to pan · scroll or pinch to zoom</p>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-</div>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    title: '3D model viewer · DJ Experience assets',
+    description: 'Turn, pan and zoom every DJ Experience 3D model.',
+    bodyClass: 'viewer-page',
+    version: siteVersion,
+    head: `${IMPORT_MAP}\n<link rel="modulepreload" href="site/stage.js">\n<script type="module" src="site/viewer.js"></script>\n`,
+    body: `${header(`<a href="./" aria-label="All assets">${icon('arrowLeft')}<span class="nav-label" aria-hidden="true">All assets</span></a><label class="version-picker"><span class="nav-label">Version</span><select id="version">${all.toReversed().map((v) => `<option value="${v}">v${v}${v === latest ? ' (latest)' : ''}</option>`).join('')}</select></label>`)}
+<main id="main" class="viewer">
+  <div class="stage-host viewer-stage" id="stage">
+    <div class="stage-toolbar" role="toolbar" aria-label="View">
+      <button type="button" class="icon-button" id="spin" aria-pressed="false" aria-keyshortcuts="S" title="Spin (S)">${icon('spin')}<span class="visually-hidden">Spin</span></button>
+      <button type="button" class="icon-button" id="wire" aria-pressed="false" aria-keyshortcuts="W" title="Wireframe (W)">${icon('wire')}<span class="visually-hidden">Wireframe</span></button>
+      <button type="button" class="icon-button" id="reset" aria-keyshortcuts="R" title="Reset the view (R)">${icon('reset')}<span class="visually-hidden">Reset the view</span></button>
+      <button type="button" class="icon-button" id="shot" aria-keyshortcuts="C" title="Save a screenshot (C)">${icon('camera')}<span class="visually-hidden">Save a screenshot</span></button>
+      <button type="button" class="icon-button" id="full" aria-pressed="false" aria-keyshortcuts="F" title="Full screen (F)">${icon('full')}<span class="visually-hidden">Full screen</span></button>
+    </div>
+    <div class="stage-loading" id="loading" hidden>
+      <p id="loading-text">Loading</p>
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="loading-bar"></div></div>
+    </div>
+    <div class="stage-error" id="error" role="alert" hidden>
+      ${icon('alert', 22)}
+      <p id="error-text"></p>
+      <button type="button" class="button button-quiet button-sm" id="retry">Try again</button>
+    </div>
+    <p class="stage-hint">Drag to turn · right-drag to pan · scroll to zoom</p>
+  </div>
 
-const $ = (id) => document.getElementById(id);
-const stage = $('stage');
-const status = (text) => { $('status').textContent = text; };
+  <aside class="panel" aria-label="Models and details">
+    <section class="panel-section" aria-labelledby="models-title">
+      <h2 class="panel-title" id="models-title">Models</h2>
+      <ul class="model-list" id="models" role="list"></ul>
+    </section>
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-stage.prepend(renderer.domElement);
-renderer.domElement.setAttribute('aria-label', 'The model; drag to turn, right-drag to pan, scroll to zoom');
-renderer.domElement.tabIndex = 0;
+    <section class="panel-section details" aria-labelledby="model-name">
+      <p class="eyebrow" id="model-kind"></p>
+      <h2 id="model-name">Loading…</h2>
+      <p class="details-summary" id="model-summary"></p>
+      <fieldset class="crowd-picker" id="crowd" hidden>
+        <legend>Person</legend>
+        <label class="field"><span>Who</span><select id="body"></select></label>
+        <div class="field-row">
+          <label class="field"><span>Outfit</span><select id="outfit"></select></label>
+          <label class="field"><span>Hair</span><select id="hair"></select></label>
+        </div>
+        <div class="field">
+          <span id="lod-label">Detail</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lod-label">
+            <label><input type="radio" name="lod" value="near" checked><span>Near</span></label>
+            <label><input type="radio" name="lod" value="far"><span>Far</span></label>
+          </div>
+        </div>
+      </fieldset>
+      <dl class="stats stats-compact" id="model-stats"></dl>
 
-const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(2, 4, 3);
-scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x444455, 0.6));
 
-const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 200);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.screenSpacePanning = true;
-controls.listenToKeyEvents(window);
+      <div class="details-files" id="model-files"></div>
+    </section>
 
-const ktx2 = new KTX2Loader().setTranscoderPath('${THREE}/examples/jsm/libs/basis/').detectSupport(renderer);
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2);
-
-const theme = () => {
-  scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor);
-};
-theme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-
-const resize = () => {
-  const { clientWidth: w, clientHeight: h } = stage;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / Math.max(h, 1);
-  camera.updateProjectionMatrix();
-};
-new ResizeObserver(resize).observe(stage);
-
-let manifest = null;
-let current = null;
-let token = 0;
-const cache = new Map();
-
-/** Frames the visible parts of the model. */
-function frame() {
-  if (!current) return;
-  current.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  current.traverseVisible((o) => { if (o.isMesh) box.expandByObject(o); });
-  if (box.isEmpty()) return;
-  const size = box.getSize(new THREE.Vector3());
-  const centre = box.getCenter(new THREE.Vector3());
-  const radius = size.length() / 2;
-  const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
-  camera.position.copy(centre).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(distance));
-  camera.near = distance / 100;
-  camera.far = distance * 100;
-  camera.updateProjectionMatrix();
-  controls.target.copy(centre);
-  controls.minDistance = radius * 0.2;
-  controls.maxDistance = distance * 6;
-  controls.update();
-}
-
-// The crowd's colours are a tint mask the app fills; here each part gets a plain colour.
-const TINTS = { body: 0xc68e6a, outfit: 0x3d6fb6, hair: 0x3a2618 };
-
-function showCrowd() {
-  const body = $('body').value;
-  const lod = $('lod').value;
-  const wanted = new Set([\`\${body}-body-\${lod}\`, \`\${body}-outfit-\${$('outfit').value}-\${lod}\`, \`\${body}-hair-\${$('hair').value}-\${lod}\`]);
-  current.traverse((o) => {
-    // Only the people's parts: their parents (the skeleton and the crowd's root) stay visible.
-    if (/^[a-z]+-\\d+-(body|outfit|hair)-/.test(o.name)) o.visible = wanted.has(o.name);
-  });
-  frame();
-}
-
-function fillCrowd(keep) {
-  const crowd = manifest.models[$('model').value].crowd;
-  const person = crowd.bodies.find((b) => b.id === $('body').value) ?? crowd.bodies[0];
-  if (!keep) $('body').innerHTML = crowd.bodies.map((b) => \`<option value="\${b.id}">\${b.id} (\${b.sex}, \${b.build}, \${b.height.toFixed(2)} m)</option>\`).join('');
-  $('body').value = person.id;
-  const outfit = $('outfit').value;
-  const hair = $('hair').value;
-  $('outfit').innerHTML = person.outfits.map((o) => \`<option>\${o}</option>\`).join('');
-  $('hair').innerHTML = person.hair.map((h) => \`<option>\${h}</option>\`).join('');
-  if (person.outfits.includes(outfit)) $('outfit').value = outfit;
-  if (person.hair.includes(hair)) $('hair').value = hair;
-}
-
-async function loadModel() {
-  const version = $('version').value;
-  const id = $('model').value;
-  const model = manifest.models[id];
-  history.replaceState(null, '', \`#v\${version}/\${id}\`);
-  const mine = ++token;
-  status(\`Loading \${id} (\${(model.bytes / 1e6).toFixed(2)} MB)…\`);
-  const key = \`v\${version}/\${model.url}\`;
-  try {
-    if (!cache.has(key)) cache.set(key, loader.loadAsync(key));
-    const gltf = await cache.get(key);
-    if (mine !== token) return;
-    if (current) scene.remove(current);
-    current = gltf.scene;
-    scene.add(current);
-    document.querySelector('.crowd-only').hidden = !model.crowd;
-    if (model.crowd) {
-      current.traverse((o) => {
-        if (!o.isMesh || o.userData.tinted) return;
-        const part = /-(body|outfit|hair)-/.exec(o.name) ?? /-(body|outfit|hair)-/.exec(o.parent?.name ?? '');
-        o.material = o.material.clone();
-        o.material.vertexColors = false;
-        o.material.color.set(TINTS[part?.[1] ?? 'body']);
-        o.userData.tinted = true;
-      });
-      fillCrowd(false);
-      showCrowd();
-    } else {
-      frame();
-    }
-    status(\`\${id}: \${model.triangles.toLocaleString('en-GB')} triangles, \${(model.bytes / 1e6).toFixed(2)} MB, \${model.textures.length} textures\${model.crowd ? ' · shown in its bind pose, one person at a time' : ''}\`);
-  } catch (error) {
-    cache.delete(key);
-    if (mine === token) status(\`Couldn't load \${id}: \${error.message}\`);
-  }
-}
-
-async function loadVersion(want) {
-  const version = $('version').value;
-  manifest = await (await fetch(\`v\${version}/manifest.json\`)).json();
-  const ids = Object.keys(manifest.models);
-  $('model').innerHTML = ids.map((id) => \`<option>\${id}</option>\`).join('');
-  $('model').value = ids.includes(want) ? want : ids[0];
-  await loadModel();
-}
-
-$('version').addEventListener('change', () => loadVersion($('model').value));
-$('model').addEventListener('change', loadModel);
-$('body').addEventListener('change', () => { fillCrowd(true); showCrowd(); });
-for (const id of ['outfit', 'hair', 'lod']) $(id).addEventListener('change', showCrowd);
-$('reset').addEventListener('click', frame);
-$('spin').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
-
-const [, hashVersion, hashModel] = /^#v(\\d+)\\/(.+)$/.exec(location.hash) ?? [];
-if (hashVersion && [...$('version').options].some((o) => o.value === hashVersion)) $('version').value = hashVersion;
-resize();
-loadVersion(hashModel);
-
-renderer.setAnimationLoop(() => {
-  controls.update();
-  renderer.render(scene, camera);
-});
-</script>`,
+    <details class="panel-section shortcuts">
+      <summary>${icon('keyboard')}Mouse and keyboard</summary>
+      <dl>${shortcuts.map(([keys, what]) => `<div><dt>${keys.split(' or ').map((k) => `<kbd>${escape(k)}</kbd>`).join(' or ')}</dt><dd>${escape(what)}</dd></div>`).join('')}</dl>
+    </details>
+  </aside>
+  <p class="visually-hidden" id="live" role="status" aria-live="polite"></p>
+</main>`,
   });
 }
