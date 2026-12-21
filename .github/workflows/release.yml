@@ -1,0 +1,54 @@
+name: Release
+
+# Every merge into main that has releasable Conventional Commits (`feat:`,
+# `fix:`, `perf:` or a breaking change) is released by semantic-release
+# (.releaserc.json): it works out the next site version, sets it in
+# package.json, rewrites docs/index.html and docs/viewer.html so their footers
+# show it, updates CHANGELOG.md, commits those back to main ("chore(release):
+# … [skip ci]"), tags the commit `vX.Y.Z` and creates a GitHub release. Pages
+# then republishes docs/ with the new version in the footer.
+#
+# The site's version is separate from the asset versions (docs/v<n>/), which
+# the app pins and which never change.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time, in order, so two merges never claim the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Pushes the release commit and tag, and creates the release.
+      contents: write
+      # Comments on the issues and pull requests a release includes.
+      issues: write
+      pull-requests: write
+    steps:
+      # The full history and tags, so semantic-release finds the last release.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Release
+        run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

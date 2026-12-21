@@ -182,7 +182,7 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
     for (const timing of ['half-time', 'double-time']) if ((timings[timing] ?? []).length !== loops.length) problems.push(`${where}: Energy Group ${group} lacks ${timing} versions`);
   }
   for (const reaction of REACTIONS) if (!clips[reaction]) problems.push(`${where}: no ${reaction} clip`);
-  // Dance Styles (from version 8, the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
+  // Dance Styles (the app's issue #164): each style's own nodding, dancing and jumping loops, with hands up among the jumps.
   if (animations.styles) {
     for (const style of STYLES) {
       const groups = animations.styles[style] ?? {};
@@ -201,7 +201,7 @@ export function checkAnimations(where, document, crowd, bytes, glbBytes) {
       if (Object.values(animations.groups[clip.group] ?? {}).flat().includes(clip.id)) problems.push(`${where}: clip ${clip.id} is a ${clip.style} loop, but is listed with the general ${clip.group} loops`);
     }
   }
-  // The Music Moments (from asset version 7): present with both timings, feet planted, hands clear of the head.
+  // The Music Moments: present with both timings, feet planted, hands clear of the head.
   const moments = Object.values(clips).filter((clip) => clip.group === 'moment' && !clip.of);
   if (moments.length > 0) {
     for (const id of MOMENTS) {
