@@ -3,7 +3,7 @@
 // The app pins one version (ADR-0024 in the app repo), so a published version
 // is never changed: fixes and new models go in the next version.
 //
-//     node pipeline/build.mjs --app ../dj-experience --version 4 [--renders] [--clip-renders]
+//     node pipeline/build.mjs --app ../dj-experience --version 2 [--renders] [--clip-renders]
 //
 // `--replace` rebuilds a version that hasn't been published yet. `--renders`
 // also renders every crowd body in every outfit into docs/crowd/, and

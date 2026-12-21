@@ -69,8 +69,24 @@ for (const file of tracked) {
 }
 if (existsSync(join(ROOT, '.gitattributes')) && /filter=lfs/.test(readFileSync(join(ROOT, '.gitattributes'), 'utf8'))) problems.push('.gitattributes uses Git LFS');
 
-// Published versions never change.
+// Published versions never change, unless the versions are deliberately reset:
+// every version above the new latest is removed, so the history starts again
+// (as when v1–v8 were removed and v9 became v1). The app must move its pin.
+let reset = false;
 if (values.base) {
+  let baseVersions = [];
+  try {
+    baseVersions = git('ls-tree', '--name-only', `${values.base}:docs`).split('\n').filter((name) => /^v\d+$/.test(name)).map((name) => Number(name.slice(1)));
+  } catch {
+    // No docs/ on the base.
+  }
+  const latest = versions(docs).at(-1) ?? 0;
+  if (baseVersions.some((version) => version > latest)) {
+    reset = true;
+    console.log(`Versions reset: ${values.base} has v${Math.max(...baseVersions)}, now the latest is v${latest}, so published versions aren't compared`);
+  }
+}
+if (values.base && !reset) {
   for (const version of versions(docs)) {
     const prefix = `docs/v${version}/`;
     let published;
